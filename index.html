@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tormenta 20 - Guia de Combate (Arcano)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --t20-blue-main: #1e40af; 
+            --t20-blue-dark: #0f172a; 
+            --t20-blue-grad-start: #1e3a8a;
+            --t20-blue-grad-end: #172554;
+            --gold-accent: #fbbf24;
+            --parchment: #f4e4bc;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--t20-blue-dark);
+            background-image: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            color: #333;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, button { font-family: 'Cinzel', serif; }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--t20-blue-main); border-radius: 4px; }
+
+        .rpg-btn {
+            background: linear-gradient(180deg, var(--t20-blue-grad-start) 0%, #020617 100%);
+            border: 2px solid #94a3b8; color: #e2e8f0; transition: all 0.2s ease; text-shadow: 1px 1px 2px black;
+        }
+        .rpg-btn:hover { transform: translateY(-2px); border-color: var(--gold-accent); color: white; box-shadow: 0 0 10px rgba(37, 99, 235, 0.5); }
+        .rpg-btn.active { background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%); border-color: var(--gold-accent); color: white; box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 5px var(--gold-accent); }
+
+        .combat-btn {
+            @apply relative px-1 py-1 md:py-2 rounded font-bold text-white shadow-md transition-transform transform active:scale-95 border-2 border-black/50 text-[10px] md:text-xs flex flex-col items-center justify-center text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed leading-tight;
+        }
+        .btn-atk { background-color: #991b1b; } 
+        .btn-def { background-color: #166534; } 
+        .btn-man { background-color: #ca8a04; } 
+        .btn-spell { background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%); border-color: #c4b5fd; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+        .btn-item { background-color: #0f766e; border-color: #4ade80; }
+        .btn-ult { background: linear-gradient(45deg, #fbbf24, #d97706); color: black; border-color: white; animation: pulse-gold 2s infinite; }
+
+        .info-badge {
+            position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; background: #fbbf24; color: black;
+            border-radius: 50%; font-size: 10px; font-weight: bold; border: 1px solid black; display: flex; align-items: center; justify-content: center; z-index: 10;
+        }
+        .info-badge:hover { background: white; transform: scale(1.2); }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        .parchment { background-color: var(--parchment); background-image: url("https://www.transparenttextures.com/patterns/aged-paper.png"); box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 40px rgba(30, 58, 138, 0.2); border: 1px solid #475569; }
+        .corner { position: absolute; width: 15px; height: 15px; border: 2px solid var(--t20-blue-main); z-index: 10; pointer-events: none; }
+        .tl { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
+        .tr { top: 4px; right: 4px; border-left: 0; border-bottom: 0; }
+        .bl { bottom: 4px; left: 4px; border-right: 0; border-top: 0; }
+        .br { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .stat-bar-container { background: #333; height: 10px; border-radius: 5px; overflow: hidden; border: 1px solid black; }
+        .hp-bar-fill { background: linear-gradient(90deg, #ff4444, #cc0000); transition: width 0.3s ease; height: 100%; }
+        .mp-bar-fill { background: linear-gradient(90deg, #3b82f6, #1d4ed8); transition: width 0.3s ease; height: 100%; }
+        
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .portrait { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-accent); background-color: #000; flex-shrink: 0; }
+        .condition-badge { font-size: 9px; padding: 2px 4px; border-radius: 4px; font-weight: bold; margin-right: 2px; display: inline-block; margin-bottom: 2px; }
+
+        .map-node { width: 30px; height: 30px; border-radius: 50%; background-color: #475569; border: 3px solid #1e293b; z-index: 2; position: relative; transition: all 0.3s; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; }
+        .map-node.active { background-color: var(--gold-accent); border-color: white; box-shadow: 0 0 15px var(--gold-accent); transform: scale(1.2); }
+        .map-node.cleared { background-color: #10b981; border-color: white; }
+        .map-node.boss { border-radius: 10%; background-color: #991b1b; width: 40px; height: 40px; }
+        .map-line { height: 4px; background-color: #475569; flex-grow: 1; z-index: 1; margin: 0 -5px; }
+        .map-line.cleared { background-color: #10b981; }
+
+        .tier-1 { color: #4b5563; font-weight: bold; } 
+        .tier-2 { color: #15803d; font-weight: bold; } 
+        .tier-3 { color: #1d4ed8; font-weight: bold; } 
+        .tier-4 { color: #7e22ce; font-weight: bold; }
+
+        /* HYBRID LAYOUT - PC MODE */
+        body.mode-pc { overflow-y: auto !important; }
+        body.mode-pc #main-layout { flex-direction: row; padding: 1.5rem; gap: 1.5rem; max-width: 70rem; margin: 0 auto; justify-content: center; }
+        body.mode-pc #left-nav { width: 30%; max-width: 320px; display: flex; flex-direction: column; flex-shrink: 0; }
+        body.mode-pc #center-section { width: 70%; max-width: 800px; display: flex; flex-direction: column; height: 750px; }
+        body.mode-pc #mobile-bottom-bar { display: none !important; }
+        
+        /* HYBRID LAYOUT - MOBILE MODE */
+        body.mode-mobile { height: 100dvh; display: flex; flex-direction: column; overflow: hidden !important; }
+        body.mode-mobile #main-layout { flex-direction: column; padding: 0; gap: 0; flex-grow: 1; min-height: 0; height: auto; width: 100%; max-width: 100%; overflow: hidden; margin-bottom: 56px; }
+        body.mode-mobile #left-nav, 
+        body.mode-mobile #center-section { width: 100%; height: 100%; padding: 0.75rem; display: none; flex-direction: column; border-radius: 0; border: none; overflow: hidden; }
+        body.mode-mobile #mobile-bottom-bar { display: flex; height: 56px; }
+        
+        body.mode-mobile[data-tab="rules"] #left-nav { display: flex; overflow-y: auto; }
+        body.mode-mobile[data-tab="game"] #center-section { display: flex; }
+
+        .timer-bar-container { background: #333; height: 6px; border-radius: 3px; overflow: hidden; width: 100%; margin-bottom: 8px; border: 1px solid #000; }
+
+        .utility-panel { max-height: 0; overflow: hidden; transition: max-height 0.25s ease, opacity 0.25s ease; opacity: 0; }
+        .utility-panel.open { max-height: 360px; opacity: 1; }
+        .utility-grid-btn { font-family: 'Lato', sans-serif; }
+
+        /* MODAL */
+        #game-modal { backdrop-filter: blur(3px); }
+
+        .pixel-frame { background: radial-gradient(circle at center, rgba(255,255,255,0.10), rgba(0,0,0,0.18)); border: 1px solid rgba(251,191,36,0.35); border-radius: 14px; box-shadow: inset 0 0 18px rgba(0,0,0,0.25); }
+        .pixel-sprite-img { image-rendering: pixelated; image-rendering: crisp-edges; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45)); }
+        .combat-fx { position:absolute; z-index:25; pointer-events:none; opacity:0; image-rendering: pixelated; image-rendering: crisp-edges; transform-origin:center; }
+        .slash-fx { width: 110px; height: 56px; top: 50%; left: 38%; transform: translate(-50%, -50%) scale(0.7) rotate(-12deg); transition: all .22s ease; }
+        .proj-fx { width: 110px; height: 42px; top: 50%; left: 28%; transform: translateY(-50%); transition: left .28s linear, opacity .18s ease; }
+        .sprite-select-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+        @media (min-width: 768px) { .sprite-select-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+        .sprite-option { border:2px solid rgba(30,64,175,.25); border-radius:14px; background: rgba(255,255,255,.72); padding:.5rem; text-align:center; cursor:pointer; transition:all .2s ease; }
+        .sprite-option:hover { transform: translateY(-2px); border-color: rgba(251,191,36,.8); box-shadow:0 6px 18px rgba(15,23,42,.15); }
+        .sprite-option.active { border-color: #fbbf24; box-shadow:0 0 0 2px rgba(251,191,36,.22), inset 0 0 10px rgba(251,191,36,.12); background: rgba(255,248,220,.92); }
+        .sprite-option img { width:72px; height:72px; margin:0 auto .35rem auto; image-rendering: pixelated; image-rendering: crisp-edges; object-fit: contain; }
+
+    </style>
+</head>
+<body class="mode-pc flex flex-col">
+
+    <header class="bg-[#0f172a]/95 border-b-2 border-blue-800 p-3 text-center sticky top-0 z-50 shadow-lg flex justify-between items-center px-4 flex-shrink-0">
+        <div class="text-left flex-grow">
+            <h1 class="text-lg md:text-3xl font-bold text-[#fbbf24] uppercase tracking-widest text-shadow-md font-['Cinzel'] leading-tight">
+                Guia de Combate
+            </h1>
+            <p class="text-blue-200 text-[10px] md:text-xs tracking-[0.2em] opacity-80">Edição Arcana</p>
+        </div>
+        <button id="layout-toggle-btn" onclick="toggleLayoutMode()" class="bg-blue-900 hover:bg-blue-700 text-white text-xs md:text-sm px-3 py-2 rounded-lg border border-blue-400 shadow-md font-bold transition-colors ml-2 flex-shrink-0">
+            📱 Celular
+        </button>
+    </header>
+
+    <main id="main-layout" class="flex w-full">
+        <!-- NAV ESQUERDA -->
+        <nav id="left-nav" class="gap-2">
+            <div class="text-[#fbbf24] text-center mb-1 font-bold bg-[#1e3a8a]/50 p-1 rounded border border-blue-500/30 font-['Cinzel'] flex-shrink-0">
+                Grimório de Regras
+            </div>
+            <div class="flex flex-col gap-2">
+                <button onclick="loadRule('atributos')" class="rpg-btn p-3 rounded text-left flex items-center gap-2" id="btn-atributos"><span>👤</span> <span class="text-sm md:text-base">Atributos e Classes</span></button>
+                <button onclick="loadRule('combate')" class="rpg-btn p-3 rounded text-left flex items-center gap-2" id="btn-combate"><span>⚔️</span> <span class="text-sm md:text-base">Combate e Rolagens</span></button>
+                <button onclick="loadRule('progressao')" class="rpg-btn p-3 rounded text-left flex items-center gap-2" id="btn-progressao"><span>🗺️</span> <span class="text-sm md:text-base">Progressão e Mapa</span></button>
+                <button onclick="loadRule('economia')" class="rpg-btn p-3 rounded text-left flex items-center gap-2" id="btn-economia"><span>💰</span> <span class="text-sm md:text-base">Loja e Equipamentos</span></button>
+                <div class="mt-2 border-t border-blue-800 pt-2">
+                    <button onclick="loadRule('roleplay')" class="rpg-btn w-full p-3 rounded text-left flex items-center justify-center gap-2 border-yellow-500 shadow-[0_0_10px_rgba(251,191,36,0.3)] animate-pulse" id="btn-roleplay">
+                        <span class="text-xl">🎲</span> <span class="text-sm md:text-base font-bold text-[#fbbf24]">JOGAR CAMPANHA</span>
+                    </button>
+                    <button onclick="toggleUtilityPanel()" class="rpg-btn w-full p-2 mt-2 rounded text-left flex items-center justify-between gap-2 utility-grid-btn">
+                        <span class="flex items-center gap-2"><span class="text-lg">🧰</span><span class="text-sm md:text-base">Utilitários</span></span>
+                        <span id="utility-toggle-icon">▼</span>
+                    </button>
+                    <div id="utility-panel" class="utility-panel mt-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="salvarJogoLocal()" class="bg-blue-700 hover:bg-blue-600 text-white p-2 rounded font-bold text-xs utility-grid-btn">💾 Salvar local</button>
+                            <button onclick="carregarJogoLocal()" class="bg-green-700 hover:bg-green-600 text-white p-2 rounded font-bold text-xs utility-grid-btn">📂 Carregar local</button>
+                            <button onclick="exportarSave()" class="bg-slate-700 hover:bg-slate-600 text-white p-2 rounded font-bold text-xs utility-grid-btn">📦 Exportar save</button>
+                            <button onclick="abrirImportadorSave()" class="bg-cyan-700 hover:bg-cyan-600 text-white p-2 rounded font-bold text-xs utility-grid-btn">📥 Importar save</button>
+                            <button onclick="abrirPainelOnline()" class="bg-purple-700 hover:bg-purple-600 text-white p-2 rounded font-bold text-xs utility-grid-btn">☁️ Save online</button>
+                            <button onclick="mostrarRanking()" class="bg-amber-600 hover:bg-amber-500 text-white p-2 rounded font-bold text-xs utility-grid-btn">🏆 Ranking</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- SEÇÃO CENTRAL -->
+        <section id="center-section" class="relative parchment flex flex-col overflow-hidden shadow-2xl">
+            <div class="corner tl pc-only"></div><div class="corner tr pc-only"></div>
+            <div class="corner bl pc-only"></div><div class="corner br pc-only"></div>
+
+            <div id="content-display" class="overflow-y-auto custom-scroll h-full pr-2 text-gray-900 text-sm p-3 md:p-5"></div>
+
+            <div id="game-container" class="hidden h-full flex flex-col p-2 md:p-4">
+                <div class="flex justify-between items-center border-b-2 border-blue-800 mb-2 pb-1 flex-shrink-0" id="game-header">
+                    <h2 class="text-lg md:text-2xl font-bold text-blue-900 font-['Cinzel'] truncate mr-2" id="game-title">Taverna</h2>
+                    <div id="game-stats-header" class="hidden text-[10px] md:text-sm font-bold text-blue-900 bg-white/60 px-3 py-1.5 rounded border border-blue-400 flex-shrink-0 whitespace-nowrap shadow-sm">
+                        💰 <span id="hdr-gold" class="text-yellow-700">0</span> &nbsp;|&nbsp; ⛺ <span id="hdr-rests" class="text-green-700">0</span> &nbsp;|&nbsp; Nv <span id="hdr-lvl">1</span>
+                    </div>
+                </div>
+                <div id="game-view" class="flex-grow overflow-y-auto custom-scroll pr-1 relative flex flex-col"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <div id="mobile-bottom-bar" class="hidden fixed bottom-0 w-full bg-[#0f172a] border-t-2 border-blue-800 flex justify-between items-center py-1 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.3)]">
+        <button onclick="switchMobileTab('rules')" id="tab-rules" class="mob-tab flex flex-col items-center justify-center text-blue-300 w-1/2 h-full border-r border-blue-800/50">
+            <span class="text-xl">📜</span><span class="text-[10px] font-bold mt-0.5">Regras</span>
+        </button>
+        <button onclick="switchMobileTab('game')" id="tab-game" class="mob-tab flex flex-col items-center justify-center text-blue-300 w-1/2 h-full">
+            <span class="text-xl">🎲</span><span class="text-[10px] font-bold mt-0.5">Campanha</span>
+        </button>
+    </div>
+
+    <!-- GAME MODAL (POPUPS PARA HABILIDADES E TIMER) -->
+    <div id="game-modal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 fade-in">
+        <div class="bg-white rounded-lg border-2 border-blue-900 p-5 max-w-sm w-full shadow-2xl relative text-center">
+            <h3 id="modal-title" class="text-xl font-bold text-blue-900 mb-2 border-b border-blue-200 pb-2">Atenção</h3>
+            <p id="modal-content" class="text-sm text-gray-700 mb-5 leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full bg-blue-800 hover:bg-blue-700 text-white font-bold py-2 rounded transition-colors text-lg shadow-md">Entendido</button>
+        </div>
+    </div>
+    <input id="save-import-input" type="file" accept="application/json" class="hidden" onchange="importarSave(event)">
+
+    <script>
+        // --- UI & RESPONSIVIDADE ---
+        let currentMode = window.innerWidth <= 768 ? 'mobile' : 'pc';
+        let currentTab = 'game'; 
+
+        function toggleLayoutMode() { currentMode = currentMode === 'pc' ? 'mobile' : 'pc'; applyLayoutMode(); }
+
+        function switchMobileTab(tab) {
+            currentTab = tab; document.body.setAttribute('data-tab', tab);
+            document.querySelectorAll('.mob-tab').forEach(b => b.classList.remove('text-yellow-400'));
+            const activeBtn = document.getElementById('tab-' + tab);
+            if(activeBtn) activeBtn.classList.add('text-yellow-400');
+            if(tab === 'game' && rpg.state === 'combat') {
+                const logEl = document.getElementById('ui-log'); if(logEl) logEl.scrollTop = logEl.scrollHeight;
+            }
+        }
+
+        function applyLayoutMode() {
+            document.body.classList.remove('mode-pc', 'mode-mobile'); document.body.classList.add(`mode-${currentMode}`);
+            const toggleBtn = document.getElementById('layout-toggle-btn');
+            if(currentMode === 'pc') {
+                toggleBtn.innerText = '📱 Mudar p/ Celular'; document.body.removeAttribute('data-tab');
+                document.querySelectorAll('.pc-only').forEach(el => el.style.display = 'block');
+            } else {
+                toggleBtn.innerText = '💻 Mudar p/ PC'; switchMobileTab(currentTab);
+                document.querySelectorAll('.pc-only').forEach(el => el.style.display = 'none');
+            }
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-content').innerHTML = content;
+            document.getElementById('game-modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('game-modal').classList.add('hidden'); }
+
+        function toggleUtilityPanel() {
+            const panel = document.getElementById('utility-panel');
+            const icon = document.getElementById('utility-toggle-icon');
+            if (!panel) return;
+            const open = panel.classList.toggle('open');
+            if (icon) icon.innerText = open ? '▲' : '▼';
+        }
+
+        function salvarJogoLocal() {
+            try {
+                localStorage.setItem('t20_save', JSON.stringify(rpg));
+                showModal('💾 Jogo salvo', 'Seu progresso foi salvo neste navegador.');
+            } catch (e) {
+                showModal('Erro', 'Não foi possível salvar o jogo neste navegador.');
+            }
+        }
+
+        function carregarJogoLocal() {
+            try {
+                const save = localStorage.getItem('t20_save');
+                if (!save) {
+                    showModal('Save local', 'Nenhum save encontrado neste navegador.');
+                    return;
+                }
+                rpg = JSON.parse(save);
+                renderCurrentState();
+                showModal('📂 Save carregado', 'Progresso restaurado com sucesso.');
+            } catch (e) {
+                showModal('Erro', 'O save local está corrompido ou inválido.');
+            }
+        }
+
+        function exportarSave() {
+            try {
+                const data = JSON.stringify(rpg, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `save_t20_nivel_${rpg.level}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                showModal('Erro', 'Não foi possível exportar o save.');
+            }
+        }
+
+        function abrirImportadorSave() {
+            const input = document.getElementById('save-import-input');
+            if (input) input.click();
+        }
+
+        function importarSave(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    rpg = JSON.parse(e.target.result);
+                    renderCurrentState();
+                    showModal('📥 Save importado', 'O arquivo foi carregado com sucesso.');
+                } catch (err) {
+                    showModal('Erro', 'O arquivo escolhido não é um save válido.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function abrirPainelOnline() {
+            if (typeof openOnlinePanel === 'function') return openOnlinePanel();
+            if (typeof openCloudPanel === 'function') return openCloudPanel();
+            showModal('☁️ Online', 'O painel online não está disponível nesta versão local do arquivo.');
+        }
+
+        function mostrarRanking() {
+            if (typeof openRankingPanel === 'function') return openRankingPanel();
+            if (typeof showRankingPanel === 'function') return showRankingPanel();
+            showModal('🏆 Ranking', 'O ranking online não está disponível nesta versão local do arquivo.');
+        }
+
+        window.addEventListener('resize', () => { /* Mantém a escolha manual */ });
+
+        function animShake(id) {
+            const el = document.getElementById(id); if(!el) return;
+            el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        }
+
+
+        const HERO_SPRITES = {
+            'Guerreiro_m': 'assets/guerreiro_m.png',
+            'Guerreiro_f': 'assets/guerreiro_f.png',
+            'Arqueiro_m': 'assets/arqueiro_m.png',
+            'Arqueiro_f': 'assets/arqueiro_f.png',
+            'Mago_m': 'assets/mago_m.png',
+            'Mago_f': 'assets/mago_f.png',
+            'Paladino_m': 'assets/paladino_m.png',
+            'Paladino_f': 'assets/paladino_f.png'
+        };
+        const CLASS_AVATAR_OPTIONS = {
+            'Guerreiro': [
+                { key: 'Guerreiro_m', label: 'Masculino' },
+                { key: 'Guerreiro_f', label: 'Feminino' }
+            ],
+            'Arqueiro': [
+                { key: 'Arqueiro_m', label: 'Masculino' },
+                { key: 'Arqueiro_f', label: 'Feminino' }
+            ],
+            'Mago': [
+                { key: 'Mago_m', label: 'Masculino' },
+                { key: 'Mago_f', label: 'Feminino' }
+            ],
+            'Paladino': [
+                { key: 'Paladino_m', label: 'Masculino' },
+                { key: 'Paladino_f', label: 'Feminino' }
+            ]
+        };
+        const ENEMY_SPRITES = {
+            'Goblin': 'assets/goblin.png',
+            'Esqueleto': 'assets/esqueleto.png',
+            'Lobo Atroz': 'assets/lobo.png',
+            'Zumbi': 'assets/zumbi.png',
+            'Aranha Gigante': 'assets/aranha.png',
+            'Orc Raivoso': 'assets/orc.png',
+            'Limo': 'assets/upaferro.png',
+            'Cultista': 'assets/cultista.png',
+            'Dragão Vermelho': 'assets/dragao.png',
+            'Hidra Colossal': 'assets/dragao.png'
+        };
+        const FX_SPRITES = {
+            slash: 'assets/slash.png',
+            arrow: 'assets/arrow.png',
+            fireball: 'assets/fireball.png'
+        };
+
+        function ensureAvatarForClass() {
+            const options = CLASS_AVATAR_OPTIONS[rpg.p.cls] || [];
+            if (!options.length) return;
+            const allowed = options.map(o => o.key);
+            if (!allowed.includes(rpg.p.avatarKey)) {
+                rpg.p.avatarKey = options[0].key;
+            }
+            rpg.p.gender = (rpg.p.avatarKey || '').endsWith('_f') ? 'Feminino' : 'Masculino';
+        }
+        function selectAvatar(key) {
+            rpg.p.avatarKey = key;
+            rpg.p.gender = key.endsWith('_f') ? 'Feminino' : 'Masculino';
+            renderCurrentState();
+        }
+        function getPlayerSprite() {
+            ensureAvatarForClass();
+            return HERO_SPRITES[rpg.p.avatarKey] || HERO_SPRITES['Guerreiro_m'];
+        }
+        function getEnemySprite(n) {
+            return ENEMY_SPRITES[n] || 'assets/goblin.png';
+        }
+        function getAvatarSelectHTML() {
+            ensureAvatarForClass();
+            const options = CLASS_AVATAR_OPTIONS[rpg.p.cls] || [];
+            return `
+                <div class="mt-4">
+                    <h4 class="font-bold text-blue-900 text-xs md:text-sm mb-2">Escolha o visual do herói</h4>
+                    <div class="sprite-select-grid">
+                        ${options.map(opt => `
+                            <button type="button" onclick="selectAvatar('${opt.key}')" class="sprite-option ${rpg.p.avatarKey===opt.key?'active':''}">
+                                <img src="${HERO_SPRITES[opt.key]}" alt="${opt.key}">
+                                <div class="text-[11px] md:text-xs font-bold text-blue-900">${opt.label}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+
+        const staticRules = {
+            atributos: `<h2 class="text-xl md:text-2xl font-bold text-blue-900 mb-3 border-b-2 border-blue-800">Atributos e Classes</h2>
+                <p class="mb-3 text-gray-800">Na criação e ao subir de nível, você distribui pontos que definem o poder do seu herói. <b>Classes ganham bônus automáticos de HP/MP ao subir de nível.</b></p>
+                <ul class="list-disc pl-5 space-y-2 mb-3 text-gray-800">
+                    <li><b>Força (FOR):</b> Bônus de Ataque e Dano Corpo-a-Corpo.</li>
+                    <li><b>Destreza (DES):</b> Defesa (CA) e Ataque/Dano à Distância.</li>
+                    <li><b>Constituição (CON):</b> Define Vida Máxima (HP).</li>
+                    <li><b>Inteligência (INT):</b> Mana Máxima (MP) e dificuldade (CD) para resistirem às magias.</li>
+                    <li><b>Sabedoria (SAB):</b> Percepção (ver próximo monstro), Curas Divinas e CD de recuperar flechas.</li>
+                </ul>`,
+            combate: `<h2 class="text-xl md:text-2xl font-bold text-blue-900 mb-3 border-b-2 border-blue-800">Sistema de Combate</h2>
+                <p class="mb-3 text-gray-800">Rolagem base: <b>1d20 + Modificador</b> contra a Defesa (CA). <b>20 natural</b> é Dano Dobrado.</p>
+                <ul class="list-disc pl-5 space-y-2 mb-3 text-gray-800">
+                    <li><b>Magias (CD):</b> Magias de área exigem que o alvo role resistência contra CD (10 + Metade Nv + INT). Passando, reduz o dano.</li>
+                    <li><b>Condições (Duração):</b> Efeitos agora possuem duração em rodadas (1d4 até Nv 3; 1d6 até Nv 6). Em níveis altos (4 a 6), inimigos não aplicam a mesma condição duas vezes no combate.</li>
+                    <li><b>Tempo (AFK):</b> O combate é dinâmico. Você tem 90s para agir, caso contrário, o inimigo se aproveita e ataca.</li>
+                </ul>`,
+            progressao: `<h2 class="text-xl md:text-2xl font-bold text-blue-900 mb-3 border-b-2 border-blue-800">Progressão e Mapa</h2>
+                <p class="mb-3 text-gray-800">Uma experiência Roguelike de 6 níveis.</p>
+                <ul class="list-disc pl-5 space-y-2 text-gray-800">
+                    <li><b>Level Up:</b> Recupera 30% HP/MP, ganha 1 Atributo e seleciona 1 Nova Habilidade. HP e MP escalam automaticamente. O chefe final aguarda no nível 6.</li>
+                    <li><b>Percepção:</b> Ao vencer (Nv 1-5), testa 1d20+SAB contra CD 15+Nv para revelar e se preparar contra o próximo inimigo.</li>
+                    <li><b>Descanso:</b> A cada 2 níveis ganhos, +1 descanso de acampamento (Cura +50% HP/MP) no mapa.</li>
+                </ul>`,
+            economia: `<h2 class="text-xl md:text-2xl font-bold text-blue-900 mb-3 border-b-2 border-blue-800">Loja e Inventário</h2>
+                <p class="mb-3 text-gray-800">Equipe relíquias ou venda-as para lucrar no acampamento.</p>
+                <ul class="list-disc pl-5 space-y-2 text-gray-800">
+                    <li><b>Mercador:</b> Vende 1 Relíquia mágica por fase. <b>Pode pagar 10g para rerrolar e buscar itens melhores.</b></li>
+                    <li><b>Suprimentos:</b> Compre Poções, Antídotos, Flechas, Granadas (Stun), Ácido (-CA) e Lama Venenosa. Consumíveis não usam mana.</li>
+                    <li><b>Anjo da Guarda:</b> Item divino vendido na véspera do Chefe Final. Se morrer, te revive instantaneamente com 50% HP/MP.</li>
+                </ul>`
+        };
+
+        function loadRule(key) {
+            const displayDoc = document.getElementById('content-display');
+            const gameContainer = document.getElementById('game-container');
+            
+            document.querySelectorAll('.rpg-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`btn-${key}`);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            if(key === 'roleplay') {
+                displayDoc.classList.add('hidden'); gameContainer.classList.remove('hidden');
+                if(rpg.state === 'none') { startCreation(); } else { renderCurrentState(); }
+                if(currentMode === 'mobile') switchMobileTab('game');
+            } else {
+                gameContainer.classList.add('hidden'); displayDoc.classList.remove('hidden');
+                displayDoc.innerHTML = staticRules[key] || "Regra não encontrada.";
+                if(currentMode === 'mobile') switchMobileTab('rules');
+            }
+        }
+
+        window.onload = () => {
+            applyLayoutMode();
+            loadRule('atributos');
+        }
+
+        // ==========================================
+        // SISTEMA RPG - CORE E CÁLCULO DE DADOS
+        // ==========================================
+        
+        function rollTotal(dC, dF, b) { 
+            let t = b; 
+            for(let i=0; i<dC; i++) t += Math.floor(Math.random() * dF) + 1; 
+            return t; 
+        }
+
+        function cLog(msg, color="text-gray-800") {
+            rpg.log.push(`<span class="${color}">${msg}</span>`);
+            if (rpg.log.length > 50) rpg.log.shift(); 
+            renderCurrentState();
+        }
+
+        let rpg = {
+            state: 'none', level: 1, gold: 0, pointsToSpend: 10, log: [], perceptionRolled: false, nextEnemy: null, shopItem: null,
+            p: { name: 'Herói', cls: 'Guerreiro', gender: 'Masculino', avatarKey: 'Guerreiro_m', str: 0, dex: 0, con: 0, int: 0, wis: 0, hp: 0, maxHp: 0, mp: 0, maxMp: 0, ac: 10,
+                 arrows: 0, arrowsFired: 0, halfAmmoAlert: false, pots: 1, rests: 1, conditions: [], ult: 0, skills: [], inventory: [], 
+                 equipped: { weapon: null, armor: null, acc: null }, consumables: { stun: 0, acid: 0, poison: 0, antidote: 0, healMinor: 1, healNormal: 0, healMajor: 0 }, 
+                 furiaActive: false, muralha: false, barreira: 0, escudoFe: false, deathWard: false, reacaoArcana: false, fullRestStock: 2, fullRestBought: 0 },
+            e: { name: '', hp: 0, maxHp: 0, ac: 10, atk: 0, dmgDice: 6, dmgCount: 1, dmgBonus: 0, conditions: [], applyConditions: [], isBoss: false, usedConditions: [] }
+        };
+
+        const CLASSES = {
+            'Guerreiro': { baseHp: 20, hpPerLvl: 5, baseMp: 3, mpPerLvl: 1, baseAc: 4, desc: 'Foco em FOR. HP alto.', startSkill: 'golpe_esp' },
+            'Arqueiro':  { baseHp: 16, hpPerLvl: 4, baseMp: 4, mpPerLvl: 2, baseAc: 2, desc: 'Foco em DES. Ágil e letal.', startSkill: 'tiro_certeiro' },
+            'Mago':      { baseHp: 12, hpPerLvl: 2, baseMp: 10, mpPerLvl: 6, baseAc: 0, desc: 'Foco em INT. Magias poderosas.', startSkill: 'missil' },
+            'Paladino':  { baseHp: 20, hpPerLvl: 4, baseMp: 6, mpPerLvl: 3, baseAc: 5, desc: 'Equilibrado. Magias Divinas.', startSkill: 'golpe_divino' }
+        };
+
+        const ALL_SKILLS = {
+            'golpe_esp': { name: 'Golpe Especial', cost: 2, desc: 'Ataque corpo-a-corpo brutal (2x Dano).' },
+            'furia': { name: 'Fúria', cost: 2, desc: 'Aumenta +2 Atq/Dano passivamente até o fim do combate.' },
+            'trespassar': { name: 'Trespassar', cost: 3, desc: 'Golpe fulminante em arcos largos (3x Dano).' },
+            'demolidor': { name: 'Golpe Demolidor', cost: 4, desc: 'Muito dano (2x) e Atordoa o alvo.' },
+            'muralha': { name: 'Muralha', cost: 3, desc: 'Postura defensiva perfeita. Ganha +10 CA até o início do próximo turno.' },
+            
+            'tiro_certeiro': { name: 'Tiro Certeiro', cost: 2, desc: 'Ignora -2 de CA inimiga e causa 2x Dano (Usa 1 Flecha).' },
+            'tiro_duplo': { name: 'Tiro Duplo', cost: 3, desc: 'Dispara 2 flechas na mesma rodada, rolando dois ataques (Usa 2 Flechas).' },
+            'flecha_veneno': { name: 'Flecha Tóxica', cost: 2, desc: 'Aplica Veneno contínuo se acertar (Usa 1 Flecha).' },
+            'chuva_flechas': { name: 'Chuva Mortífera', cost: 4, desc: 'Dano concentrado e inescapável (4x Dano, Usa 3 Flechas).' },
+            'tiro_incap': { name: 'Tiro Incapacitante', cost: 3, desc: 'Dano normal e aplica Abalado (-2 Atq no inimigo).' },
+            
+            'missil': { name: 'Míssil Mágico', cost: 1, desc: 'Acerto Automático. Não falha (2d6 + INT x2).' },
+            'bola_fogo': { name: 'Bola de Fogo', cost: 4, desc: 'Explosão de chamas (6d6 + INT x2). Resiste metade do dano pela sua CD.' },
+            'raio_enfraquecedor': { name: 'Raio Fraqueza', cost: 2, desc: 'Aplica Vulnerabilidade contínua (-2 CA no alvo).' },
+            'barreira': { name: 'Barreira Arcana', cost: 3, desc: 'Invoca energia protetora mágica (+5 CA por 2 rodadas).' },
+            'relampago': { name: 'Relâmpago', cost: 5, desc: 'Dano extremo e direto (8d6 + INT x3). Resiste metade pela sua CD.' },
+            'reacao_arcana': { name: 'Reação Arcana', cost: 2, desc: 'Reação de nível 2 do Mago: quando o inimigo vai atacar, você pode gastar 2 MP para receber +5 CA naquela rodada.' },
+            
+            'golpe_divino': { name: 'Golpe Divino', cost: 2, desc: 'Causa dano normal e te cura divinamente (1d4 + SAB).' },
+            'smite': { name: 'Smite Celestial', cost: 3, desc: 'Dano Divino Absoluto implacável (3x Dano).' },
+            'aura_cura': { name: 'Aura de Cura', cost: 2, desc: 'Cura pura e limpa, sem focar em ataque (2d8 + SAB).' },
+            'julgamento': { name: 'Julgamento', cost: 3, desc: 'Causa dano normal e marca o alvo com Vulnerabilidade (-2 CA).' },
+            'escudo_fe': { name: 'Escudo da Fé', cost: 2, desc: 'Aumenta sua CA em +5 passivamente até o fim da batalha.' },
+            'purificacao': { name: 'Purificação', cost: 2, desc: 'Cura (1d8 + SAB) e expurga Veneno do seu corpo.' }
+        };
+
+        const CLASS_SKILL_POOL = {
+            'Guerreiro': ['furia', 'trespassar', 'demolidor', 'muralha'],
+            'Arqueiro': ['tiro_duplo', 'flecha_veneno', 'chuva_flechas', 'tiro_incap'],
+            'Mago': ['reacao_arcana', 'bola_fogo', 'raio_enfraquecedor', 'barreira', 'relampago'],
+            'Paladino': ['smite', 'aura_cura', 'julgamento', 'escudo_fe', 'purificacao']
+        };
+
+        const ENEMIES_DB = [
+            { name: "Goblin", conditions: [] }, { name: "Esqueleto", conditions: [] },
+            { name: "Lobo Atroz", conditions: ["vulneravel"] }, { name: "Zumbi", conditions: ["veneno"] },
+            { name: "Aranha Gigante", conditions: ["veneno", "atordoado"] }, { name: "Orc Raivoso", conditions: ["abalado"] },
+            { name: "Limo", conditions: ["vulneravel"] }, { name: "Cultista", conditions: ["abalado"] }
+        ];
+
+        const ITEMS_DB = [
+            { id: 1, name: "Espada Afiada", tier: 1, type: "weapon", bonusType: "atk", bonusVal: 2, val: 30, desc: "+2 Atq/Dano C-a-C" },
+            { id: 2, name: "Arco Caçador", tier: 1, type: "weapon", bonusType: "dexAtk", bonusVal: 2, val: 30, desc: "+2 Atq/Dano Dist" },
+            { id: 3, name: "Varinha Focada", tier: 1, type: "weapon", bonusType: "mag", bonusVal: 2, val: 30, desc: "+2 CD Magia" },
+            { id: 4, name: "Armadura Leve", tier: 1, type: "armor", bonusType: "ac", bonusVal: 2, val: 30, desc: "+2 CA" },
+            { id: 5, name: "Amuleto Vital", tier: 1, type: "acc", bonusType: "hp", bonusVal: 20, val: 30, desc: "+20 Vida Máx" },
+            
+            { id: 6, name: "Montante de Aço", tier: 2, type: "weapon", bonusType: "atk", bonusVal: 4, val: 80, desc: "+4 Atq/Dano C-a-C" },
+            { id: 7, name: "Arco Élfico", tier: 2, type: "weapon", bonusType: "dexAtk", bonusVal: 4, val: 80, desc: "+4 Atq/Dano Dist" },
+            { id: 8, name: "Cajado Cristal", tier: 2, type: "weapon", bonusType: "mag", bonusVal: 4, val: 80, desc: "+4 CD Magia" },
+            { id: 9, name: "Cota de Malha", tier: 2, type: "armor", bonusType: "ac", bonusVal: 4, val: 80, desc: "+4 CA" },
+            { id: 10, name: "Anel Robusto", tier: 2, type: "acc", bonusType: "hp", bonusVal: 40, val: 80, desc: "+40 Vida Máx" },
+            
+            { id: 11, name: "Lâmina Rúnica", tier: 3, type: "weapon", bonusType: "atk", bonusVal: 6, val: 180, desc: "+6 Atq/Dano C-a-C" },
+            { id: 12, name: "Arco Tempestade", tier: 3, type: "weapon", bonusType: "dexAtk", bonusVal: 6, val: 180, desc: "+6 Atq/Dano Dist" },
+            { id: 13, name: "Orbe Arquimago", tier: 3, type: "weapon", bonusType: "mag", bonusVal: 6, val: 180, desc: "+6 CD Magia" },
+            { id: 14, name: "Armadura Mitral", tier: 3, type: "armor", bonusType: "ac", bonusVal: 6, val: 180, desc: "+6 CA" },
+            { id: 15, name: "Colar Estelar", tier: 3, type: "acc", bonusType: "mp", bonusVal: 20, val: 180, desc: "+20 Mana Máx" },
+            
+            { id: 16, name: "Vingadora Sagrada", tier: 4, type: "weapon", bonusType: "atk", bonusVal: 10, val: 400, desc: "+10 Atq/Dano C-a-C" },
+            { id: 17, name: "Arco Dracônico", tier: 4, type: "weapon", bonusType: "dexAtk", bonusVal: 10, val: 400, desc: "+10 Atq/Dano Dist" },
+            { id: 18, name: "Cajado do Vazio", tier: 4, type: "weapon", bonusType: "mag", bonusVal: 10, val: 400, desc: "+10 CD Magia" },
+            { id: 19, name: "Placas Adamantinas", tier: 4, type: "armor", bonusType: "ac", bonusVal: 10, val: 400, desc: "+10 CA" },
+            { id: 20, name: "Coração do Titã", tier: 4, type: "acc", bonusType: "all", bonusVal: 10, val: 400, desc: "+100 HP / +30 MP" } 
+        ];
+
+        // --- SISTEMA DE CONDIÇÕES ---
+        function addCondition(target, condName, lvl, bonusDuration = 0) {
+            let dur = Math.floor(Math.random() * (lvl <= 3 ? 4 : 6)) + 1 + bonusDuration;
+            let existing = target.conditions.find(c => c.name === condName);
+            if(existing) {
+                existing.duration = Math.max(existing.duration, dur);
+                return existing.duration;
+            } else {
+                target.conditions.push({name: condName, duration: dur});
+                return dur;
+            }
+        }
+        function hasCondition(target, condName) {
+            return target.conditions.some(c => c.name === condName);
+        }
+        function removeCondition(target, condName) {
+            target.conditions = target.conditions.filter(c => c.name !== condName);
+        }
+        function processTurnEnd(target, isPlayer) {
+            if(hasCondition(target, 'veneno')) {
+                let p = Math.floor(Math.random()*6)+1; 
+                target.hp -= p; 
+                let n = isPlayer ? "Você" : "Inimigo";
+                cLog(`🤢 ${n} sofre dano de veneno (-${p} HP).`, "text-green-800");
+                if(isPlayer) checkDeathWard();
+            }
+            target.conditions.forEach(c => c.duration--);
+            target.conditions = target.conditions.filter(c => c.duration > 0);
+        }
+
+        // --- CALCS DE ATRIBUTOS ---
+        function getEquipStats() {
+            let eq = { atk: 0, dexAtk: 0, mag: 0, ac: 0, hp: 0, mp: 0 };
+            Object.values(rpg.p.equipped).forEach(i => {
+                if(!i) return;
+                if(i.bonusType === 'atk') eq.atk += i.bonusVal;
+                if(i.bonusType === 'dexAtk') eq.dexAtk += i.bonusVal;
+                if(i.bonusType === 'mag') eq.mag += i.bonusVal;
+                if(i.bonusType === 'ac') eq.ac += i.bonusVal;
+                if(i.bonusType === 'hp') eq.hp += i.bonusVal;
+                if(i.bonusType === 'mp') eq.mp += i.bonusVal;
+                if(i.bonusType === 'all') { eq.hp += 100; eq.mp += 30; }
+            });
+            return eq;
+        }
+
+        function calcStats() {
+            const c = CLASSES[rpg.p.cls];
+            const eq = getEquipStats();
+            rpg.p.maxHp = c.baseHp + (c.hpPerLvl * (rpg.level - 1)) + (rpg.p.con * 2) + (rpg.level * Math.max(1, rpg.p.con)) + eq.hp;
+            rpg.p.maxMp = c.baseMp + (c.mpPerLvl * (rpg.level - 1)) + (rpg.p.int * 2) + (rpg.level * Math.max(0, rpg.p.int)) + eq.mp;
+            rpg.p.ac = 10 + rpg.p.dex + c.baseAc + eq.ac;
+        }
+
+        function updateGameHeader(title) {
+            const gameTitle = document.getElementById('game-title');
+            const hdr = document.getElementById('game-stats-header');
+            if(gameTitle) gameTitle.innerText = title;
+            if(rpg.state === 'create' || rpg.state === 'levelup') {
+                if(hdr) hdr.classList.add('hidden');
+            } else {
+                if(hdr) {
+                    hdr.classList.remove('hidden');
+                    document.getElementById('hdr-gold').innerText = rpg.gold;
+                    document.getElementById('hdr-rests').innerText = rpg.p.rests;
+                    document.getElementById('hdr-lvl').innerText = rpg.level;
+                }
+            }
+        }
+
+        function renderCurrentState() {
+            const view = document.getElementById('game-view');
+            if(!view) return;
+            stopTurnTimer(); 
+            
+            if(rpg.state === 'create') renderCreate(view);
+            else if(rpg.state === 'levelup') renderLevelUp(view);
+            else if(rpg.state === 'map') renderMap(view);
+            else if(rpg.state === 'shop') renderShop(view);
+            else if(rpg.state === 'inventory') renderInventory(view);
+            else if(rpg.state === 'combat') renderCombat(view);
+            else if(rpg.state === 'dead') {
+                view.innerHTML = `<div class="text-center mt-20"><h2 class="text-2xl md:text-3xl text-red-800 font-bold mb-4">VOCÊ MORREU</h2><button onclick="startCreation()" class="rpg-btn px-6 py-3 rounded font-bold">Reiniciar Jornada</button></div>`;
+            }
+        }
+
+        // --- 1. CRIAÇÃO / LEVEL UP ---
+        function startCreation() {
+            rpg = { state: 'create', level: 1, gold: 50, pointsToSpend: 10, log: [], perceptionRolled: false, nextEnemy: null, shopItem: null,
+                p: { name: 'Herói', cls: 'Guerreiro', gender: 'Masculino', avatarKey: 'Guerreiro_m', str: 0, dex: 0, con: 0, int: 0, wis: 0, arrows: 10, arrowsFired: 0, halfAmmoAlert: false, pots: 2, rests: 1, conditions: [], ult: 0, skills: [], inventory: [], equipped: {weapon:null, armor:null, acc:null}, consumables: { stun: 0, acid: 0, poison: 0, antidote: 0, healMinor: 2, healNormal: 0, healMajor: 0 }, furiaActive: false, muralha: false, barreira: 0, escudoFe: false, deathWard: false, reacaoArcana: false, fullRestStock: 2, fullRestBought: 0 }, 
+                e: { name: '', hp: 0, maxHp: 0, ac: 10, atk: 0, dmgDice: 6, dmgCount: 1, dmgBonus: 0, conditions: [], applyConditions: [], isBoss: false, usedConditions: [] } };
+            renderCurrentState();
+        }
+
+        function renderCreate(view) {
+            updateGameHeader("Criação de Herói");
+            view.innerHTML = `
+                <div class="bg-white/60 p-3 md:p-5 rounded border border-blue-300 shadow-inner flex-grow overflow-y-auto custom-scroll">
+                    <p class="text-xs md:text-sm text-blue-900 mb-3">Distribua <b class="text-red-700 text-lg md:text-xl">${rpg.pointsToSpend}</b> pts (Máx 5/atributo).</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                        ${Object.keys(CLASSES).map(c => `<button onclick="selectClass('${c}')" class="border-2 p-2 rounded text-center text-xs md:text-sm font-bold ${rpg.p.cls === c ? 'border-blue-800 bg-blue-100 text-blue-900' : 'border-gray-300 bg-white text-gray-500 hover:bg-gray-50'}">${c}</button>`).join('')}
+                    </div>
+                    <p class="text-[10px] md:text-sm italic text-gray-700 mb-2 text-center min-h-[30px] font-semibold">${CLASSES[rpg.p.cls].desc}</p>
+                    <div class="flex items-center justify-center mb-3">
+                        <div class="pixel-frame p-2 bg-blue-50">
+                            <img src="${getPlayerSprite()}" alt="Herói selecionado" class="pixel-sprite-img w-20 h-20 md:w-24 md:h-24">
+                        </div>
+                    </div>
+                    ${getAvatarSelectHTML()}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                        ${renderStatCtrl('FOR', 'str', 'Dano/Atq Corpo')} ${renderStatCtrl('DES', 'dex', 'CA/Atq Dist')}
+                        ${renderStatCtrl('CON', 'con', 'Vida Máx')} ${renderStatCtrl('INT', 'int', 'Mana/CD Magia')}
+                        ${renderStatCtrl('SAB', 'wis', 'Percepção/Cura')}
+                    </div>
+                    <button onclick="finishCreation()" class="mt-6 w-full rpg-btn p-3 md:p-4 rounded font-bold uppercase disabled:opacity-50 text-sm md:text-base tracking-widest" ${rpg.pointsToSpend > 0 ? 'disabled' : ''}>Iniciar Aventura</button>
+                </div>`;
+        }
+
+        function renderStatCtrl(label, key, desc) {
+            return `
+                <div class="flex items-center justify-between bg-blue-50 border border-blue-200 p-2 md:p-3 rounded shadow-sm">
+                    <div><b class="text-blue-900 text-xs md:text-sm">${label}</b> <span class="text-[9px] md:text-xs text-gray-500 block mt-0.5 leading-none">${desc}</span></div>
+                    <div class="flex items-center gap-1.5 md:gap-3">
+                        <button onclick="modStat('${key}', -1)" class="w-6 h-6 md:w-8 md:h-8 bg-red-200 hover:bg-red-300 text-red-800 rounded font-bold text-sm md:text-base shadow-sm">-</button>
+                        <span class="font-mono font-bold w-4 md:w-6 text-center text-sm md:text-lg">${rpg.p[key]}</span>
+                        <button onclick="modStat('${key}', 1)" class="w-6 h-6 md:w-8 md:h-8 bg-green-200 hover:bg-green-300 text-green-800 rounded font-bold text-sm md:text-base shadow-sm">+</button>
+                    </div>
+                </div>`;
+        }
+
+        function selectClass(c) { rpg.p.cls = c; ensureAvatarForClass(); renderCurrentState(); }
+        function modStat(key, amt) {
+            const maxStat = (rpg.state === 'create') ? 5 : 10;
+            if (amt > 0 && rpg.pointsToSpend > 0 && rpg.p[key] < maxStat) { rpg.p[key]++; rpg.pointsToSpend--; } 
+            else if (amt < 0 && rpg.p[key] > 0) { rpg.p[key]--; rpg.pointsToSpend++; }
+            renderCurrentState();
+        }
+
+        function finishCreation() {
+            if(rpg.pointsToSpend > 0) return;
+            ensureAvatarForClass();
+            calcStats(); rpg.p.hp = rpg.p.maxHp; rpg.p.mp = rpg.p.maxMp;
+            if(rpg.p.cls !== 'Arqueiro') rpg.p.arrows = 0;
+            rpg.p.skills.push(CLASSES[rpg.p.cls].startSkill);
+            rpg.state = 'map'; renderCurrentState();
+        }
+
+        function renderLevelUp(view) {
+            updateGameHeader("Avanço de Nível!");
+            const availSkills = CLASS_SKILL_POOL[rpg.p.cls].filter(s => !rpg.p.skills.includes(s));
+            let skillHtml = availSkills.length > 0 ? `
+                <div class="mt-4 p-3 bg-purple-50 border border-purple-200 rounded shadow-sm">
+                    <h4 class="font-bold text-purple-900 text-xs md:text-sm mb-2">Desbloquear Nova Habilidade:</h4>
+                    <select id="new-skill-select" class="w-full p-2 border border-purple-300 rounded text-xs md:text-sm text-purple-900 bg-white">
+                        ${availSkills.map(s => `<option value="${s}">${ALL_SKILLS[s].name}</option>`).join('')}
+                    </select>
+                </div>` : '';
+
+            view.innerHTML = `
+                <div class="bg-white/60 p-3 md:p-5 rounded border border-blue-300 shadow-inner flex-grow overflow-y-auto custom-scroll">
+                    <h3 class="text-base md:text-xl font-bold text-blue-900 mb-2">Nível ${rpg.level} Alcançado! <span class="text-xs text-green-700 ml-2">Base HP/MP Up.</span></h3>
+                    <p class="text-[10px] md:text-sm text-blue-900 mb-3">Distribua <b class="text-red-700 text-lg">${rpg.pointsToSpend}</b> ponto(s).</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        ${renderStatCtrl('FOR', 'str', 'Dano C-a-C')} ${renderStatCtrl('DES', 'dex', 'CA/Atq Dist')}
+                        ${renderStatCtrl('CON', 'con', 'Vida Máx')} ${renderStatCtrl('INT', 'int', 'Mana/CD')} ${renderStatCtrl('SAB', 'wis', 'Percepção')}
+                    </div>
+                    ${skillHtml}
+                    <button onclick="finishLevelUp()" class="mt-5 w-full rpg-btn p-3 rounded font-bold uppercase disabled:opacity-50 text-sm tracking-widest shadow-md" ${rpg.pointsToSpend > 0 ? 'disabled' : ''}>Continuar Jornada</button>
+                </div>`;
+        }
+
+        function finishLevelUp() {
+            if(rpg.pointsToSpend > 0) return;
+            calcStats();
+            const sel = document.getElementById('new-skill-select');
+            if(sel && sel.value) rpg.p.skills.push(sel.value);
+            if (rpg.p.cls === 'Mago' && rpg.level >= 2 && !rpg.p.skills.includes('reacao_arcana')) rpg.p.skills.push('reacao_arcana');
+            rpg.state = 'map'; renderCurrentState();
+        }
+
+        // --- 2. MAPA & ACAMPAMENTO ---
+        function renderMap(view) {
+            updateGameHeader("Mapa");
+            let mapNodes = '';
+            for(let i=1; i<=6; i++) {
+                let stateClass = i < rpg.level ? 'cleared' : (i === rpg.level ? 'active' : '');
+                mapNodes += `<div class="map-node ${stateClass} ${i===6?'boss':''}" title="Nível ${i}">${i===6?'💀':i}</div>`;
+                if(i < 6) mapNodes += `<div class="map-line ${i < rpg.level ? 'cleared' : ''}"></div>`;
+            }
+
+            view.innerHTML = `
+                <div class="bg-white/60 p-3 md:p-5 rounded border border-blue-300 shadow-inner flex flex-col h-full">
+                    <div class="text-center mb-4 mt-2">
+                        <div class="flex items-center justify-center w-full max-w-md mx-auto px-2 py-6 md:py-8 bg-blue-50/50 rounded-lg border border-blue-100 shadow-sm">${mapNodes}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 md:gap-5 flex-grow">
+                        <div class="bg-blue-50 border border-blue-200 p-3 md:p-4 rounded text-center cursor-pointer hover:bg-blue-100 flex flex-col justify-center shadow transition-all hover:-translate-y-1" onclick="openShop()">
+                            <div class="text-3xl md:text-5xl mb-2">⛺</div><h4 class="font-bold text-blue-900 text-sm md:text-base">Mercador</h4>
+                        </div>
+                        <div class="bg-yellow-50 border border-yellow-200 p-3 md:p-4 rounded text-center cursor-pointer hover:bg-yellow-100 flex flex-col justify-center shadow transition-all hover:-translate-y-1" onclick="rpg.state='inventory'; renderCurrentState();">
+                            <div class="text-3xl md:text-5xl mb-2">🎒</div><h4 class="font-bold text-yellow-900 text-sm md:text-base">Inventário</h4>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 p-3 md:p-4 rounded text-center cursor-pointer hover:bg-green-100 flex flex-col justify-center shadow transition-all hover:-translate-y-1" onclick="useCampRest()">
+                            <div class="text-3xl md:text-5xl mb-2">🔥</div><h4 class="font-bold text-green-900 text-sm md:text-base">Descansar</h4>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 p-3 md:p-4 rounded text-center cursor-pointer hover:bg-red-100 flex flex-col justify-center shadow transition-all hover:-translate-y-1" onclick="initCombat()">
+                            <div class="text-3xl md:text-5xl mb-2">⚔️</div><h4 class="font-bold text-red-900 text-sm md:text-base">${rpg.level===6?'Chefe Final':'Avançar Nível'}</h4>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // --- 3. INVENTÁRIO & LOJA ---
+        function openShop() { rpg.state = 'shop'; renderCurrentState(); }
+        function useCampRest() {
+            if(rpg.p.rests > 0) {
+                rpg.p.rests--;
+                const healHp = Math.floor(rpg.p.maxHp * 0.5);
+                const healMp = Math.floor(rpg.p.maxMp * 0.5);
+                rpg.p.hp = Math.min(rpg.p.maxHp, rpg.p.hp + healHp);
+                rpg.p.mp = Math.min(rpg.p.maxMp, rpg.p.mp + healMp);
+                showModal("Acampamento", `Descanso concluído!<br><br>Recuperou <b>+${healHp} HP</b> e <b>+${healMp} MP</b>.`);
+                renderCurrentState();
+            } else showModal("Aviso", "Você não possui usos de descanso de acampamento. Adquira no mercador se necessário.");
+        }
+
+        function equipItem(index) {
+            let item = rpg.p.inventory[index];
+            if(rpg.p.equipped[item.type]) rpg.p.inventory.push(rpg.p.equipped[item.type]); 
+            rpg.p.equipped[item.type] = item; rpg.p.inventory.splice(index, 1);
+            calcStats(); renderCurrentState();
+        }
+        function unequipItem(type) {
+            if(rpg.p.equipped[type]) {
+                rpg.p.inventory.push(rpg.p.equipped[type]); rpg.p.equipped[type] = null;
+                calcStats(); renderCurrentState();
+            }
+        }
+        function sellItem(index) {
+            let item = rpg.p.inventory[index]; rpg.gold += item.val; rpg.p.inventory.splice(index, 1);
+            renderCurrentState();
+        }
+
+        function renderInventory(view) {
+            updateGameHeader("Mochila Arcana");
+            const eqCard = (type, label) => {
+                let i = rpg.p.equipped[type];
+                if(i) return `<div class="bg-blue-100 p-2 md:p-3 rounded text-[10px] md:text-xs border border-blue-300 flex justify-between items-center shadow-sm"><div><b class="text-blue-900">${label}:</b> <span class="tier-${i.tier}">${i.name}</span><br><i class="text-gray-600">${i.desc}</i></div> <button onclick="unequipItem('${type}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded shadow">Desequipar</button></div>`;
+                return `<div class="bg-gray-100 p-2 md:p-3 rounded text-[10px] md:text-xs border border-gray-300 text-gray-500 shadow-sm"><b>${label}:</b> Vazio</div>`;
+            };
+
+            let invHtml = rpg.p.inventory.length === 0 ? '<p class="text-[10px] md:text-xs text-gray-500 italic mt-2">Sua mochila está vazia.</p>' : rpg.p.inventory.map((i, idx) => `
+                <div class="bg-white p-2 rounded border border-gray-300 flex justify-between items-center mb-1.5 shadow-sm">
+                    <div class="text-[10px] md:text-xs"><span class="tier-${i.tier}">${i.name}</span><br><i class="text-gray-500">${i.desc}</i></div>
+                    <div class="flex gap-1.5">
+                        <button onclick="equipItem(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[9px] md:text-xs shadow">Equipar</button>
+                        <button onclick="sellItem(${idx})" class="bg-yellow-600 hover:bg-yellow-700 text-white px-2 py-1 rounded text-[9px] md:text-xs shadow">+${i.val}g</button>
+                    </div>
+                </div>
+            `).join('');
+
+            view.innerHTML = `
+                <div class="bg-white/60 p-3 md:p-4 rounded border border-blue-300 shadow-inner h-full flex flex-col">
+                    <div class="mb-3 space-y-1.5 flex-shrink-0">
+                        <h4 class="font-bold text-blue-900 border-b border-blue-200 text-xs md:text-sm pb-1">Equipamentos Ativos</h4>
+                        ${eqCard('weapon', 'Arma')} ${eqCard('armor', 'Defesa')} ${eqCard('acc', 'Acessório')}
+                    </div>
+                    <h4 class="font-bold text-blue-900 border-b border-blue-200 mb-2 text-xs md:text-sm pb-1">Itens Guardados</h4>
+                    <div class="flex-grow overflow-y-auto custom-scroll pr-1">${invHtml}</div>
+                    <button onclick="rpg.state='map'; renderCurrentState();" class="mt-3 bg-gray-800 hover:bg-gray-700 text-white p-2 rounded w-full font-bold text-xs md:text-sm shadow">Voltar ao Acampamento</button>
+                </div>`;
+        }
+
+        function generateShopItem() {
+            let shopTier = Math.max(1, rpg.level - 1); if(shopTier > 4) shopTier = 4;
+            let pool = ITEMS_DB.filter(i => i.tier === shopTier);
+            if(pool.length > 0) rpg.shopItem = pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function rerollShop() {
+            if(rpg.gold >= 10) { rpg.gold -= 10; generateShopItem(); renderCurrentState(); } 
+            else showModal("Sem Tibares", "Ouro insuficiente para rolar novos estoques.");
+        }
+
+        function buyShopEquip() {
+            let cost = Math.floor(rpg.shopItem.val * 1.5);
+            if(rpg.gold >= cost) { rpg.gold -= cost; rpg.p.inventory.push(rpg.shopItem); rpg.shopItem = null; renderCurrentState(); } 
+            else showModal("Pobreza", "Ouro insuficiente!");
+        }
+
+        function buyConsumable(type, cost) {
+            if (rpg.gold < cost) { showModal("Sem Fundos", "Ouro insuficiente!"); return; }
+
+            if(type === 'ward' && rpg.p.deathWard) { showModal("Restrição", "Você já tem a Proteção Divina."); return; }
+            if(type === 'heal_major' && rpg.p.consumables.healMajor >= 3) { showModal("Limite", "A Poção de Cura Maior é limitada a 3 durante todo o jogo."); return; }
+
+            rpg.gold -= cost;
+            if(type === 'heal_minor') rpg.p.consumables.healMinor++;
+            if(type === 'heal_normal') rpg.p.consumables.healNormal++;
+            if(type === 'heal_major') rpg.p.consumables.healMajor++;
+            if(type === 'arrow') {
+                rpg.p.arrows += 10;
+                if(rpg.p.arrows > 5) rpg.p.halfAmmoAlert = false;
+            }
+            if(type === 'stun') rpg.p.consumables.stun++;
+            if(type === 'acid') rpg.p.consumables.acid++;
+            if(type === 'poison') rpg.p.consumables.poison++;
+            if(type === 'antidote') rpg.p.consumables.antidote++;
+            if(type === 'ward') rpg.p.deathWard = true;
+            renderCurrentState();
+        }
+
+
+        function buyTavernRest() {
+            const cost = 30;
+            if (rpg.p.fullRestStock <= 0) {
+                showModal("Sem estoque", "O mercador só vendeu 2 Descansos Totais durante toda a jornada.");
+                return;
+            }
+            if (rpg.gold < cost) {
+                showModal("Sem Tibares", "Ouro insuficiente para comprar Descanso Total.");
+                return;
+            }
+            rpg.gold -= cost;
+            rpg.p.fullRestStock--;
+            rpg.p.fullRestBought++;
+            rpg.p.hp = rpg.p.maxHp;
+            rpg.p.mp = rpg.p.maxMp;
+            showModal("🛌 Descanso Total", `Você descansou completamente e recuperou todo HP/MP.<br><br>Restantes para o jogo: <b>${rpg.p.fullRestStock}</b>.`);
+            renderCurrentState();
+        }
+
+        function renderShop(view) {
+            updateGameHeader("Taverna & Mercador");
+            if(!rpg.shopItem) generateShopItem();
+
+            let shopItemHtml = '';
+            if(rpg.shopItem) {
+                let cost = Math.floor(rpg.shopItem.val * 1.5);
+                shopItemHtml = `
+                    <div class="bg-purple-50 border border-purple-300 p-2 md:p-3 rounded flex justify-between items-center mb-1.5 shadow-sm">
+                        <div class="text-[10px] md:text-xs"><b>Relíquia (Tier ${rpg.shopItem.tier}):</b><br><span class="tier-${rpg.shopItem.tier} text-xs md:text-sm">${rpg.shopItem.name}</span><br><i class="text-purple-700">${rpg.shopItem.desc}</i></div>
+                        <button onclick="buyShopEquip()" class="bg-yellow-600 hover:bg-yellow-500 text-white font-bold px-3 py-2 rounded shadow text-xs md:text-sm">${cost}g</button>
+                    </div>`;
+            }
+
+            let bossItemHtml = '';
+            if(rpg.level === 6) {
+                bossItemHtml = `
+                    <button onclick="buyConsumable('ward', 150)" class="w-full bg-yellow-100 border border-yellow-400 hover:bg-yellow-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-inner transition-colors">
+                        <span>👼 Anjo da Guarda (Evita Morte) ${rpg.p.deathWard ? '✔️' : ''}</span> <b class="text-yellow-800">150g</b>
+                    </button>`;
+            }
+
+            view.innerHTML = `
+                <div class="bg-white/60 p-3 md:p-4 rounded border border-blue-300 shadow-inner h-full flex flex-col">
+                    ${shopItemHtml}
+                    <button onclick="rerollShop()" class="w-full bg-blue-200 hover:bg-blue-300 text-blue-900 text-[10px] md:text-xs py-1.5 mb-3 font-bold rounded shadow-sm transition-colors">🎲 Rerrolar Item (10g)</button>
+                    
+                    <div class="space-y-1.5 flex-grow overflow-y-auto custom-scroll pr-1">
+                        <h4 class="text-[10px] md:text-xs font-bold text-blue-900 border-b border-blue-200 mb-2 mt-1 pb-1">Suprimentos Táticos</h4>
+                        ${bossItemHtml}
+                        <button onclick="buyConsumable('heal_minor', 12)" class="w-full bg-blue-100 border border-blue-300 hover:bg-blue-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🧪 Poção de Cura Menor</span> <b class="text-yellow-700">12g</b></button>
+                        <button onclick="buyConsumable('heal_normal', 20)" class="w-full bg-sky-100 border border-sky-300 hover:bg-sky-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🧴 Poção de Cura</span> <b class="text-yellow-700">20g</b></button>
+                        <button onclick="buyConsumable('heal_major', 40)" class="w-full bg-indigo-100 border border-indigo-300 hover:bg-indigo-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>✨ Poção de Cura Maior (máx. 3)</span> <b class="text-yellow-700">40g</b></button>
+                        <button onclick="buyConsumable('antidote', 15)" class="w-full bg-teal-100 border border-teal-300 hover:bg-teal-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🧪 Antídoto (Cura Veneno)</span> <b class="text-yellow-700">15g</b></button>
+                        ${rpg.p.cls === 'Arqueiro' ? `<button onclick="buyConsumable('arrow', 10)" class="w-full bg-blue-100 border border-blue-300 hover:bg-blue-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🏹 Aljava de Flechas (10)</span> <b class="text-yellow-700">10g</b></button>` : ''}
+                        <button onclick="buyConsumable('stun', 25)" class="w-full bg-orange-100 border border-orange-300 hover:bg-orange-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>💣 Granada Atordoante</span> <b class="text-yellow-700">25g</b></button>
+                        <button onclick="buyConsumable('acid', 20)" class="w-full bg-purple-100 border border-purple-300 hover:bg-purple-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🧪 Frasco Ácido (-CA)</span> <b class="text-yellow-700">20g</b></button>
+                        <button onclick="buyConsumable('poison', 20)" class="w-full bg-green-100 border border-green-300 hover:bg-green-200 p-2 rounded flex justify-between text-[10px] md:text-xs items-center shadow-sm transition-colors"><span>🐍 Lama Venenosa</span> <b class="text-yellow-700">20g</b></button>
+                        <button onclick="buyTavernRest()" class="w-full bg-green-200 border border-green-500 hover:bg-green-300 p-2 rounded flex justify-between mt-3 text-[10px] md:text-xs font-bold items-center shadow-sm transition-colors"><span>🛌 Descanso Total (Max HP/MP) (${rpg.p.fullRestStock}/2)</span> <b class="text-yellow-800">30g</b></button>
+                    </div>
+                    <div class="mt-2 text-[9px] md:text-xs text-gray-600 flex justify-between px-1 flex-shrink-0 font-bold bg-gray-100 rounded p-1"><span>Consumíveis:</span> <span>🥤 ${rpg.p.consumables.healMinor} | 🧴 ${rpg.p.consumables.healNormal} | ✨ ${rpg.p.consumables.healMajor} | 💣 ${rpg.p.consumables.stun} | 🧪 ${rpg.p.consumables.acid} | 🐍 ${rpg.p.consumables.poison}</span></div>
+                    <button onclick="rpg.state='map'; renderCurrentState();" class="mt-3 bg-gray-800 hover:bg-gray-700 text-white p-2 rounded w-full font-bold shadow-md text-xs md:text-sm transition-colors">Sair da Loja</button>
+                </div>`;
+        }
+
+        // --- 4. COMBATE & NARRATIVA & ANIMAÇÃO & TIMER ---
+        function getDropTier(lvl) { if(lvl===1)return 1; if(lvl<=3)return 2; if(lvl===4)return 3; return 4; }
+        
+        function narrateAttack(attacker, action, rollStr, isHit, isCrit, isFumble, dmg, hpRatio) {
+            let hpDesc = hpRatio > 0.6 ? "firme" : hpRatio > 0.25 ? "sangrando" : "à beira da morte";
+            if (attacker === 'player') {
+                if(isFumble) return `Desastre! Você tropeça ao tentar [${action}], abrindo totalmente sua guarda.`;
+                if(isCrit) return `🔥 GOLPE DE MESTRE! O [${action}] atinge em cheio um ponto vital do inimigo que está ${hpDesc} ${rollStr}!`;
+                if(isHit) return `Seu [${action}] conecta com precisão no alvo que está ${hpDesc} ${rollStr}.`;
+                return `O inimigo desliza e desvia habilmente do seu [${action}] ${rollStr}.`;
+            } else {
+                if(isFumble) return `O inimigo escorrega. Ameaça contida.`;
+                if(isCrit) return `🔥 IMPACTO CRÍTICO! O inimigo estraçalha suas defesas enquanto você está ${hpDesc} ${rollStr}!`;
+                if(isHit) return `Um ataque veloz rompe sua guarda enquanto você está ${hpDesc} ${rollStr}.`;
+                return `Você apara o golpe no último instante ${rollStr}.`;
+            }
+        }
+
+        function infoSkill(skId) {
+            const s = ALL_SKILLS[skId] || {name: "Básico", cost: 0, desc: "Ataque padrão da classe."};
+            showModal(`📘 ${s.name}`, `<div class="text-left"><p class="mb-2"><b>Custo:</b> ${s.cost} MP</p><p class="text-gray-600">${s.desc}</p></div>`);
+        }
+        function infoItem(skId) { 
+            showModal("🎒 Consumível", `<div class="text-left text-gray-600">Arremesse durante o combate para aplicar a condição. Do nível 1 ao 3 funciona plenamente. Do nível 4 em diante, o alvo faz teste de Constituição CD 15 para resistir. Chefes são imunes a consumíveis de condição.</div>`);
+        }
+
+
+        function playCombatAnim(type, actor) {
+            const pSprite = document.getElementById('sprite-player');
+            const eSprite = document.getElementById('sprite-enemy');
+            const proj = document.getElementById('sprite-proj');
+            const slash = document.getElementById('sprite-slash');
+            if(!pSprite || !eSprite || !proj || !slash) return;
+
+            const resetFX = () => {
+                proj.style.opacity = '0';
+                proj.style.display = 'none';
+                proj.style.left = actor === 'player' ? '28%' : '62%';
+                slash.style.opacity = '0';
+                slash.style.display = 'none';
+                slash.style.transform = 'translate(-50%, -50%) scale(0.7) rotate(-12deg)';
+                pSprite.style.transform = 'translateX(0) scale(1)';
+                eSprite.style.transform = 'translateX(0) scale(1)';
+                pSprite.style.filter = '';
+                eSprite.style.filter = '';
+            };
+
+            if (actor === 'player') {
+                if (type === 'melee') {
+                    pSprite.style.transform = 'translateX(26px) scale(1.07)';
+                    slash.src = FX_SPRITES.slash;
+                    slash.style.display = 'block';
+                    slash.style.left = '54%';
+                    requestAnimationFrame(() => {
+                        slash.style.opacity = '1';
+                        slash.style.transform = 'translate(-50%, -50%) scale(1.08) rotate(-8deg)';
+                    });
+                    setTimeout(resetFX, 260);
+                } else if (type === 'ranged' || type === 'magic') {
+                    proj.src = type === 'magic' ? FX_SPRITES.fireball : FX_SPRITES.arrow;
+                    proj.style.display = 'block';
+                    proj.style.left = '28%';
+                    proj.style.opacity = '1';
+                    requestAnimationFrame(() => proj.style.left = '62%');
+                    setTimeout(resetFX, 320);
+                } else if (type === 'defend' || type === 'heal') {
+                    pSprite.style.filter = type === 'heal' ? 'drop-shadow(0 0 14px #22c55e)' : 'drop-shadow(0 0 14px #3b82f6)';
+                    setTimeout(resetFX, 600);
+                }
+            } else {
+                if (type === 'melee') {
+                    eSprite.style.transform = 'translateX(-26px) scale(1.07)';
+                    slash.src = FX_SPRITES.slash;
+                    slash.style.display = 'block';
+                    slash.style.left = '46%';
+                    requestAnimationFrame(() => {
+                        slash.style.opacity = '1';
+                        slash.style.transform = 'translate(-50%, -50%) scale(1.08) rotate(170deg)';
+                    });
+                    setTimeout(resetFX, 260);
+                } else {
+                    proj.src = FX_SPRITES.fireball;
+                    proj.style.display = 'block';
+                    proj.style.left = '62%';
+                    proj.style.opacity = '1';
+                    requestAnimationFrame(() => proj.style.left = '28%');
+                    setTimeout(resetFX, 320);
+                }
+            }
+        }
+
+        // AFK TIMER
+        let afkTimer = null;
+        let afkSeconds = 0;
+
+        function startTurnTimer() {
+            stopTurnTimer();
+            afkSeconds = 0;
+            updateTimerBar();
+            afkTimer = setInterval(() => {
+                afkSeconds++;
+                updateTimerBar();
+                if(afkSeconds === 60) {
+                    showModal("⏳ O Tempo Está Correndo!", "Sua hesitação abriu uma brecha na guarda. O inimigo atacará implacavelmente em 30 segundos se nenhuma ação for tomada.");
+                }
+                if(afkSeconds >= 90) {
+                    stopTurnTimer();
+                    closeModal(); 
+                    cLog(`⌛ TEMPO ESGOTADO! O inimigo se aproveita da sua lerdeza e ataca!`, "text-red-600 font-bold");
+                    doEnemyTurn();
+                }
+            }, 1000);
+        }
+        function stopTurnTimer() { if(afkTimer) clearInterval(afkTimer); afkTimer = null; }
+        function updateTimerBar() {
+            const bar = document.getElementById('turn-timer-bar'); if(!bar) return;
+            bar.style.width = `${(afkSeconds / 90) * 100}%`;
+            bar.className = afkSeconds < 60 ? 'h-full bg-green-500 transition-all linear' : 'h-full bg-red-500 transition-all linear animate-pulse';
+        }
+
+        function createEnemy(lvl) {
+            let enemy = { conditions: [], applyConditions: [], isBoss: false, usedConditions: [] };
+            if (lvl >= 6) {
+                enemy.isBoss = true;
+                if (Math.random() > 0.5) {
+                    enemy.name = "Dragão Vermelho"; enemy.maxHp = 300; enemy.ac = 24; enemy.atk = 14; enemy.dmgCount = 3; enemy.dmgDice = 8; enemy.dmgBonus = 8; enemy.applyConditions = ["vulneravel"];
+                } else {
+                    enemy.name = "Hidra Colossal"; enemy.maxHp = 400; enemy.ac = 20; enemy.atk = 12; enemy.dmgCount = 4; enemy.dmgDice = 6; enemy.dmgBonus = 6; enemy.applyConditions = ["veneno"];
+                }
+            } else {
+                const base = ENEMIES_DB[Math.floor(Math.random() * ENEMIES_DB.length)];
+                enemy.name = base.name; enemy.applyConditions = base.conditions;
+                enemy.maxHp = (lvl * 20) + Math.floor(Math.random() * 15); enemy.ac = 12 + lvl; enemy.atk = 2 + (lvl * 2);
+                enemy.dmgCount = Math.ceil(lvl/2); enemy.dmgDice = 6; enemy.dmgBonus = lvl;
+            }
+            enemy.hp = enemy.maxHp;
+            return enemy;
+        }
+
+        function initCombat() {
+            if(rpg.nextEnemy) { rpg.e = rpg.nextEnemy; rpg.nextEnemy = null; } else { rpg.e = createEnemy(rpg.level); }
+            rpg.p.ult = 0; rpg.p.furiaActive = false; rpg.p.muralha = false; rpg.p.barreira = false; rpg.p.escudoFe = false; rpg.p.reacaoArcana = false;
+            rpg.p.conditions = []; rpg.e.usedConditions = []; rpg.perceptionRolled = false;
+            rpg.log = [`<div class="text-center font-bold text-red-800 border-b border-gray-300 pb-1 mb-2 text-[10px] md:text-xs">-- Adentrando o Nível ${rpg.level} --</div>`];
+            rpg.state = 'combat'; updateGameHeader("Combate!"); renderCurrentState();
+            startTurnTimer();
+        }
+
+        function renderCombat(view) {
+            const getCondHTML = (arr) => arr.map(c => {
+                let dur = `(${c.duration}r)`;
+                if(c.name==='veneno') return `<span class="condition-badge bg-green-500 text-white">Veneno ${dur}</span>`;
+                if(c.name==='atordoado') return `<span class="condition-badge bg-yellow-500 text-black">Stun ${dur}</span>`;
+                if(c.name==='vulneravel') return `<span class="condition-badge bg-purple-500 text-white">-CA ${dur}</span>`;
+                if(c.name==='abalado') return `<span class="condition-badge bg-gray-500 text-white">-ATQ ${dur}</span>`;
+                return '';
+            }).join('');
+
+            let myAcVisual = rpg.p.ac + (rpg.p.def?5:0) + (rpg.p.muralha?10:0) + (rpg.p.barreira?5:0) + (rpg.p.escudoFe?5:0) + (rpg.p.reacaoArcana?5:0) - (hasCondition(rpg.p, 'vulneravel')?2:0);
+
+            view.innerHTML = `
+                <div class="w-full bg-gray-300 h-1.5 md:h-2 rounded mb-2 flex-shrink-0 shadow-inner"><div id="turn-timer-bar" class="bg-green-500 h-full" style="width:0%"></div></div>
+                <div class="flex-grow flex flex-col md:flex-row gap-2 md:gap-3 min-h-0 pb-1">
+                    <div class="flex flex-col gap-2 md:w-3/5 flex-grow min-h-0">
+                        <div class="bg-red-900/10 border border-red-800 p-2 md:p-3 rounded flex items-center gap-3 shadow-sm flex-shrink-0" id="ui-enemy">
+                            <img src="${getEnemySprite(rpg.e.name)}" class="portrait border-red-900 h-12 w-12 md:h-16 md:w-16 pixel-sprite-img pixel-frame p-1" alt="${rpg.e.name}">
+                            <div class="flex-grow min-w-0">
+                                <div class="flex justify-between items-center mb-1"><span class="font-bold text-red-900 text-[11px] md:text-sm truncate">${rpg.e.name}</span><span class="text-[10px] md:text-xs font-bold text-red-800 bg-white/60 px-1.5 py-0.5 rounded flex-shrink-0 shadow-sm border border-red-200">CA ${rpg.e.ac}</span></div>
+                                <div class="stat-bar-container mb-1 h-2 md:h-2.5"><div class="hp-bar-fill" style="width:${Math.max(0, (rpg.e.hp/rpg.e.maxHp)*100)}%"></div></div>
+                                <div class="text-[9px] md:text-[11px] text-red-900 font-bold flex justify-between">
+                                    <span>${Math.max(0, rpg.e.hp)}/${rpg.e.maxHp} HP</span>
+                                    <span class="flex gap-1 flex-wrap">${getCondHTML(rpg.e.conditions)}</span>
+                                    <span>Atq: +${rpg.e.atk}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="ui-log" class="bg-white/80 border border-blue-300 p-2 md:p-3 text-[10px] md:text-sm font-serif overflow-y-auto rounded custom-scroll shadow-inner leading-tight md:leading-relaxed flex-grow min-h-[80px] max-h-[140px] md:max-h-none">
+                            ${rpg.log.map(l => `<div class="mb-1.5 pb-1 border-b border-gray-200/70 last:border-0">${l}</div>`).join('')}
+                        </div>
+                        
+                        <div class="bg-blue-900/10 border border-blue-800 p-2 md:p-3 rounded flex items-center gap-3 shadow-sm flex-shrink-0" id="ui-player">
+                            <div class="flex-grow text-right min-w-0">
+                                <div class="flex justify-between items-center mb-1"><span class="text-[10px] md:text-xs font-bold text-blue-800 bg-white/60 px-1.5 py-0.5 rounded flex-shrink-0 shadow-sm border border-blue-200">CA ${myAcVisual}</span><span class="font-bold text-blue-900 text-[11px] md:text-sm truncate">${rpg.p.cls}</span></div>
+                                <div class="stat-bar-container mb-1 h-2 md:h-2.5 flex justify-end"><div class="hp-bar-fill" style="width:${Math.max(0, (rpg.p.hp/rpg.p.maxHp)*100)}%"></div></div>
+                                <div class="stat-bar-container h-2 md:h-2.5 flex justify-end"><div class="mp-bar-fill" style="width:${Math.max(0, (rpg.p.mp/rpg.p.maxMp)*100)}%"></div></div>
+                                <div class="text-[9px] md:text-[11px] text-blue-900 font-bold flex justify-between mt-1">
+                                    <span>${rpg.p.cls==='Arqueiro'?`🏹${rpg.p.arrows} ` : ''}🧪${rpg.p.consumables.healMinor + rpg.p.consumables.healNormal + rpg.p.consumables.healMajor}</span>
+                                    <span class="flex gap-1 flex-wrap justify-end">${getCondHTML(rpg.p.conditions)}</span>
+                                    <span>HP:${Math.max(0,rpg.p.hp)} MP:${rpg.p.mp}</span>
+                                </div>
+                            </div>
+                            <img src="${getPlayerSprite()}" class="portrait border-blue-900 h-12 w-12 md:h-16 md:w-16 pixel-sprite-img pixel-frame p-1" alt="${rpg.p.cls}">
+                        </div>
+
+                        <!-- Botões soltos para rolagem fluída no celular -->
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 flex-shrink-0 mt-1 pb-2" id="ui-actions">${getCombatButtonsHTML()}</div>
+                    </div>
+
+                    <!-- Arena Visual -->
+                    <div class="w-full md:w-2/5 bg-[#0f172a] border-2 border-blue-900 rounded relative shadow-inner overflow-hidden min-h-[140px] md:min-h-full flex items-center justify-between px-4 md:px-8 flex-shrink-0" id="visual-arena">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.12),rgba(2,6,23,0.9))]"></div>
+                        <div class="absolute bottom-0 left-0 w-full h-1/4 bg-blue-900/30 border-t border-blue-800/50"></div>
+                        <img id="sprite-player" src="${getPlayerSprite()}" alt="${rpg.p.cls}" class="pixel-sprite-img z-10 transition-all duration-300 w-24 h-24 md:w-36 md:h-36">
+                        <img id="sprite-slash" src="${FX_SPRITES.slash}" alt="" class="combat-fx slash-fx hidden">
+                        <img id="sprite-proj" src="${FX_SPRITES.fireball}" alt="" class="combat-fx proj-fx hidden">
+                        <img id="sprite-enemy" src="${getEnemySprite(rpg.e.name)}" alt="${rpg.e.name}" class="pixel-sprite-img z-10 transition-all duration-300 w-24 h-24 md:w-36 md:h-36">
+                    </div>
+                </div>`;
+            const logEl = document.getElementById('ui-log'); if(logEl) logEl.scrollTop = logEl.scrollHeight;
+            updateTimerBar();
+        }
+
+        function getCombatButtonsHTML() {
+            if(rpg.e.hp <= 0) {
+                if(!rpg.perceptionRolled && rpg.level < 6) return `<button onclick="rollPerception()" class="col-span-3 sm:col-span-4 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded p-3 text-xs md:text-sm shadow">👁️ Testar Percepção (SAB) CD ${15 + rpg.level}</button>`;
+                return `<button onclick="lootAndReturn()" class="col-span-3 sm:col-span-4 bg-green-700 hover:bg-green-600 text-white font-bold rounded shadow-lg animate-pulse p-3 text-xs md:text-sm">SAQUEAR ESPÓLIOS</button>`;
+            }
+            if(rpg.p.hp <= 0) return `<button onclick="rpg.state='dead'; renderCurrentState();" class="col-span-3 sm:col-span-4 bg-red-800 hover:bg-red-700 text-white font-bold rounded p-3 text-xs md:text-sm shadow">A ESCURIDÃO O CONSOME...</button>`;
+
+            const makeBtn = (id, icon, txt, cond, sub="", type="skill") => `
+                <div class="relative w-full h-full min-h-[45px] md:min-h-[50px]">
+                    ${id!=='atk'&&id!=='def'&&id!=='pot'&&id!=='ult'?`<div class="info-badge" onclick="${type==='item'?'infoItem':'infoSkill'}('${id}'); event.stopPropagation();">?</div>`:''}
+                    <button onclick="doAction('${id}')" class="combat-btn ${sub} w-full h-full text-[10px] md:text-xs leading-tight" ${cond?'disabled':''}>${icon}<br>${txt}</button>
+                </div>`;
+
+            let html = '';
+            html += makeBtn('pot_minor', '🥤', `Cura Menor (${rpg.p.consumables.healMinor})`, rpg.p.consumables.healMinor<1, 'btn-man');
+            html += makeBtn('pot_normal', '🧴', `Cura (${rpg.p.consumables.healNormal})`, rpg.p.consumables.healNormal<1, 'btn-man');
+            html += makeBtn('pot_major', '✨', `Cura Maior (${rpg.p.consumables.healMajor})`, rpg.p.consumables.healMajor<1, 'btn-man');
+            
+            if(rpg.p.cls === 'Arqueiro') html += makeBtn('atk', '🏹', 'Atirar', rpg.p.arrows<1, 'btn-atk');
+            else if(rpg.p.cls === 'Mago') html += makeBtn('atk', '⚡', 'Raio (0)', false, 'btn-atk');
+            else html += makeBtn('atk', '⚔️', 'Atacar', false, 'btn-atk');
+
+            rpg.p.skills.forEach(sk => {
+                let s = ALL_SKILLS[sk]; let disabled = rpg.p.mp < s.cost;
+                if(rpg.p.cls==='Arqueiro' && (sk==='tiro_duplo' && rpg.p.arrows < 2 || sk==='chuva_flechas' && rpg.p.arrows < 3 || sk==='tiro_certeiro' && rpg.p.arrows < 1 || sk==='flecha_veneno' && rpg.p.arrows < 1 || sk==='tiro_incap' && rpg.p.arrows < 1)) disabled = true;
+                html += makeBtn(sk, '', `${s.name.split(' ')[0]}`, disabled, s.btn);
+            });
+
+            if (rpg.p.consumables.stun > 0) html += makeBtn('item_stun', '💣', `Granada (${rpg.p.consumables.stun})`, false, 'btn-item', 'item');
+            if (rpg.p.consumables.acid > 0) html += makeBtn('item_acid', '🧪', `Ácido (${rpg.p.consumables.acid})`, false, 'btn-item', 'item');
+            if (rpg.p.consumables.poison > 0) html += makeBtn('item_poison', '🐍', `Veneno (${rpg.p.consumables.poison})`, false, 'btn-item', 'item');
+            if (rpg.p.consumables.antidote > 0) html += makeBtn('item_antidote', '🍵', `Antídoto (${rpg.p.consumables.antidote})`, false, 'btn-item', 'item');
+
+            if(rpg.level === 6) html += makeBtn('ult', '🔮', rpg.p.ult>=3?'DISPARAR':`Ult ${rpg.p.ult}/3`, false, 'btn-ult');
+            return html;
+        }
+
+        function rollPerception() {
+            const d20 = Math.floor(Math.random()*20)+1;
+            const total = d20 + rpg.p.wis;
+            const dc = 15 + rpg.level;
+            
+            if(!rpg.nextEnemy) { rpg.nextEnemy = createEnemy(rpg.level + 1); }
+
+            if(d20 === 20 || total >= dc) {
+                let condStr = rpg.nextEnemy.applyConditions.length > 0 ? rpg.nextEnemy.applyConditions.join(", ") : "Nenhum";
+                cLog(`👁️ SUCESSO! Você analisa as sombras... Próximo alvo: <b>${rpg.nextEnemy.name}</b> (Aplica: ${condStr}).`, "text-purple-700 font-bold");
+            } else cLog(`👁️ FALHA na percepção. A masmorra esconde seus segredos tenebrosos.`, "text-gray-500 italic");
+            rpg.perceptionRolled = true; renderCurrentState();
+        }
+
+        function checkAmmoAlert() {
+            if(rpg.p.cls === 'Arqueiro' && rpg.p.arrows <= 5 && !rpg.p.halfAmmoAlert) {
+                rpg.p.halfAmmoAlert = true;
+                showModal("Falta Munição!", "Sua aljava está com 5 flechas ou menos. Cuidado para não ficar indefeso!");
+            }
+        }
+
+        function enemyResistedConsumable() {
+            if (rpg.e.isBoss) return { resisted: true, reason: 'boss' };
+            if (rpg.level <= 3) return { resisted: false };
+            const saveD20 = Math.floor(Math.random() * 20) + 1;
+            const saveMod = Math.floor(rpg.level / 2);
+            const saveTotal = saveD20 + saveMod;
+            return { resisted: saveTotal >= 15, roll: saveD20, mod: saveMod, total: saveTotal, dc: 15 };
+        }
+
+        function applyConsumableCondition(condName, label, colorClass) {
+            const save = enemyResistedConsumable();
+            if (save.reason === 'boss') {
+                cLog(`⛔ ${rpg.e.name} é imune a consumíveis de condição.`, 'text-gray-600 font-bold');
+                return;
+            }
+            if (save.resisted) {
+                cLog(`🛡️ ${rpg.e.name} resistiu a ${label}! (Teste de CON ${save.total} vs CD ${save.dc})`, 'text-gray-600 font-bold');
+                return;
+            }
+            if(!hasCondition(rpg.e, condName)) {
+                let d = addCondition(rpg.e, condName, rpg.level, 1);
+                cLog(`${label} aplicado(a)! Duração: ${d} rodada(s), incluindo o próximo turno inimigo.`, colorClass);
+                if (condName === 'atordoado') animShake('ui-enemy');
+            } else {
+                cLog(`${label} já estava ativo(a) no alvo.`, 'text-gray-600');
+            }
+        }
+
+        function doAction(type) {
+            if(rpg.e.hp <= 0 || rpg.p.hp <= 0) return;
+            stopTurnTimer();
+            rpg.p.def = false; 
+            rpg.p.muralha = false; 
+            rpg.p.reacaoArcana = false;
+
+            let acted = true, d20 = Math.floor(Math.random()*20)+1;
+            let animType = 'melee'; 
+
+            if(type === 'pot_minor' || type === 'pot_normal' || type === 'pot_major') {
+                const healMap = {
+                    pot_minor: { key: 'healMinor', dice: [2, 6, 4], label: 'Poção de Cura Menor' },
+                    pot_normal: { key: 'healNormal', dice: [3, 8, 8], label: 'Poção de Cura' },
+                    pot_major: { key: 'healMajor', dice: [4, 10, 12], label: 'Poção de Cura Maior' }
+                };
+                const cfg = healMap[type];
+                if(rpg.p.consumables[cfg.key] > 0) {
+                    animType = 'heal';
+                    rpg.p.consumables[cfg.key]--;
+                    const healAmount = rollTotal(cfg.dice[0], cfg.dice[1], cfg.dice[2] + Math.max(0, rpg.p.wis));
+                    rpg.p.hp = Math.min(rpg.p.maxHp, rpg.p.hp + healAmount);
+                    cLog(`🧪 ${cfg.label} restaura <b>${healAmount}</b> HP.`, "text-green-600 font-bold");
+                } else acted = false;
+            }
+            else if(type === 'def') { animType = 'defend'; rpg.p.def = true; cLog(`🛡️ Você assume postura defensiva (+5 CA).`, "text-blue-700"); }
+            else if(type === 'ult') {
+                animType = 'magic'; rpg.p.ult++;
+                if(rpg.p.ult >= 4) { rpg.e.hp -= 200; cLog(`🔥 MAGIA SUPREMA LIBERADA! (200 Dano)`, "text-orange-600 font-bold text-lg"); rpg.p.ult = 0; animShake('ui-enemy'); }
+                else cLog(`🔮 Você canaliza poder supremo (${rpg.p.ult}/3)...`, "text-purple-700");
+            }
+            else if(type === 'item_stun') {
+                if(rpg.p.consumables.stun > 0) {
+                    animType = 'ranged'; rpg.p.consumables.stun--;
+                    applyConsumableCondition('atordoado', '💣 Granada Atordoante', 'text-yellow-600 font-bold');
+                } else acted = false;
+            }
+            else if(type === 'item_acid' || type === 'item_poison') {
+                let consumableType = type.split('_')[1];
+                if(rpg.p.consumables[consumableType] > 0) {
+                    animType = 'ranged'; rpg.p.consumables[consumableType]--;
+                    if (type === 'item_acid') applyConsumableCondition('vulneravel', '🧪 Frasco Ácido', 'text-purple-600 font-bold');
+                    else applyConsumableCondition('veneno', '🐍 Lama Venenosa', 'text-green-700 font-bold');
+                } else acted = false;
+            }
+            else if(type === 'item_antidote') {
+                if(rpg.p.consumables.antidote > 0) {
+                    animType = 'heal'; rpg.p.consumables.antidote--;
+                    removeCondition(rpg.p, 'veneno');
+                    cLog(`🍵 Você bebe o antídoto. O veneno é purgado de suas veias!`, "text-green-600 font-bold");
+                } else acted = false;
+            }
+            else {
+                let hitResult = false, dmg = 0, isSave = false, fumb = (d20===1), crit = (d20===20);
+                const eq = getEquipStats();
+                let bStat = (rpg.p.cls === 'Mago') ? rpg.p.int : (rpg.p.cls === 'Arqueiro' ? (rpg.p.dex + eq.dexAtk) : (rpg.p.str + eq.atk));
+                let pDmg = rpg.p.furiaActive ? 2 : 0;
+                let rollT = d20 + bStat + (rpg.p.furiaActive?2:0);
+                let actName = type === 'atk' ? "Ataque Básico" : ALL_SKILLS[type].name;
+                let eAcFinal = rpg.e.ac - (hasCondition(rpg.e, 'vulneravel') ? 2 : 0);
+                let customRollLog = null;
+
+                if(rpg.p.cls === 'Arqueiro' || type === 'tiro_certeiro' || type === 'tiro_duplo' || type === 'flecha_veneno' || type === 'chuva_flechas' || type === 'tiro_incap') animType = 'ranged';
+                if(rpg.p.cls === 'Mago' || type === 'golpe_divino' || type === 'smite' || type === 'aura_cura' || type === 'purificacao') animType = 'magic';
+
+                if(type === 'atk') {
+                    if(rpg.p.cls === 'Arqueiro') { rpg.p.arrows--; rpg.p.arrowsFired++; checkAmmoAlert(); }
+                    hitResult = crit || rollT >= eAcFinal;
+                    dmg = hitResult ? (rpg.p.cls==='Mago' ? rollTotal(2,6,(rpg.p.int*2)+eq.mag+pDmg) : rollTotal(1,8,bStat+pDmg)) : 0;
+                    if(crit) dmg *= 2;
+                } else if (ALL_SKILLS[type]) {
+                    rpg.p.mp -= ALL_SKILLS[type].cost;
+                    if(type==='furia') { animType='defend'; rpg.p.furiaActive = true; cLog(`😡 Fúria Cega! (+2 Atq/Dano)`, "text-red-700"); acted=true; hitResult=false; }
+                    else if(type==='golpe_esp' || type==='trespassar' || type==='demolidor') {
+                        hitResult = crit || rollT >= eAcFinal; dmg = hitResult ? rollTotal(type==='trespassar'?3:2, 8, bStat*2 + pDmg) : 0;
+                        if(crit) dmg *= 2;
+                        if(hitResult && type === 'demolidor' && !hasCondition(rpg.e, 'atordoado')) {
+                            let d = addCondition(rpg.e, 'atordoado', rpg.level);
+                            cLog(`💫 Alvo atordoado por ${d} rodada(s)!`, "text-yellow-600");
+                        }
+                    }
+                    else if(type==='muralha') {
+                        animType='defend'; rpg.p.muralha = true; cLog(`🛡️ Muralha impenetrável! (+10 CA nesta rodada)`, "text-blue-800"); acted=true; hitResult=false;
+                    }
+                    else if(type==='tiro_certeiro' || type==='flecha_veneno' || type==='tiro_incap') {
+                        rpg.p.arrows--; rpg.p.arrowsFired++; checkAmmoAlert();
+                        hitResult = crit || rollT >= (type==='tiro_certeiro'?eAcFinal-2:eAcFinal);
+                        dmg = hitResult ? rollTotal(type==='tiro_certeiro'?2:1, 8, bStat+pDmg) : 0;
+                        if(crit) dmg *= 2;
+                        if(hitResult && type==='flecha_veneno' && !hasCondition(rpg.e, 'veneno')) {
+                            let d = addCondition(rpg.e, 'veneno', rpg.level);
+                            cLog(`🐍 Veneno aplicado por ${d} rodada(s).`, "text-green-600");
+                        }
+                        if(hitResult && type==='tiro_incap' && !hasCondition(rpg.e, 'abalado')) {
+                            let d = addCondition(rpg.e, 'abalado', rpg.level);
+                            cLog(`😨 Alvo Abalado por ${d} rodada(s).`, "text-gray-600");
+                        }
+                    }
+                    else if(type==='tiro_duplo') {
+                        rpg.p.arrows -= 2; rpg.p.arrowsFired += 2; checkAmmoAlert();
+                        hitResult = true; 
+                        let d1=Math.floor(Math.random()*20)+1, d2=Math.floor(Math.random()*20)+1;
+                        let mods = bStat+(rpg.p.furiaActive?2:0);
+                        let h1 = (d1===20 || (d1+mods) >= eAcFinal);
+                        let h2 = (d2===20 || (d2+mods) >= eAcFinal);
+                        if(h1) dmg += rollTotal(1,8,bStat+pDmg) * (d1===20?2:1);
+                        if(h2) dmg += rollTotal(1,8,bStat+pDmg) * (d2===20?2:1);
+                        if(!h1 && !h2) hitResult = false;
+                        customRollLog = `(Dados: ${d1} e ${d2} + Mod: ${mods} = ${d1+mods} e ${d2+mods} vs CA ${eAcFinal})`;
+                    }
+                    else if(type==='chuva_flechas') {
+                        rpg.p.arrows -= 3; rpg.p.arrowsFired += 3; checkAmmoAlert();
+                        hitResult = crit || rollT >= eAcFinal;
+                        dmg = hitResult ? rollTotal(4, 8, bStat+pDmg) : 0;
+                        if(crit) dmg *= 2;
+                    }
+                    else if(type==='missil') {
+                        hitResult = true; dmg = rollTotal(2, 6, Math.max(4, (rpg.p.int * 2) + eq.mag));
+                        customRollLog = `(Acerto Automático)`;
+                    }
+                    else if(type==='bola_fogo' || type==='relampago') {
+                        hitResult = true; isSave = true;
+                        dmg = type==='bola_fogo' ? rollTotal(6, 6, (rpg.p.int * 2) + eq.mag) : rollTotal(8, 6, (rpg.p.int * 3) + eq.mag);
+                    }
+                    else if(type==='raio_enfraquecedor') {
+                        hitResult = crit || rollT >= eAcFinal; 
+                        if(hitResult && !hasCondition(rpg.e, 'vulneravel')) {
+                            let d = addCondition(rpg.e, 'vulneravel', rpg.level);
+                            cLog(`⚡ Alvo Vulnerável por ${d} rodada(s).`, "text-purple-600");
+                        }
+                    }
+                    else if(type==='barreira') {
+                        animType='defend'; rpg.p.barreira = 2; cLog(`🔮 Barreira Arcana erguida (+5 CA por 2 rodadas).`, "text-blue-800"); acted=true; hitResult=false;
+                    }
+                    else if(type==='reacao_arcana') {
+                        animType='defend';
+                        cLog(`✨ Você mantém mana em reserva para reagir ao próximo ataque inimigo.`, "text-blue-800");
+                        acted=true; hitResult=false;
+                    }
+                    else if(type==='golpe_divino' || type==='smite' || type==='julgamento') {
+                        animType = 'melee'; hitResult = crit || rollT >= eAcFinal; dmg = hitResult ? rollTotal(type==='smite'?3:1, 8, bStat) : 0;
+                        if(crit) dmg *= 2;
+                        if(hitResult && type==='golpe_divino') rpg.p.hp = Math.min(rpg.p.maxHp, rpg.p.hp + rollTotal(1,4,rpg.p.wis));
+                        if(hitResult && type==='julgamento' && !hasCondition(rpg.e, 'vulneravel')) {
+                            let d = addCondition(rpg.e, 'vulneravel', rpg.level);
+                            cLog(`⚖️ Alvo Vulnerável por ${d} rodada(s).`, "text-purple-600");
+                        }
+                    }
+                    else if(type==='aura_cura') {
+                        animType = 'heal'; rpg.p.hp = Math.min(rpg.p.maxHp, rpg.p.hp + rollTotal(2,8,rpg.p.wis));
+                        cLog(`💖 Luz divina te revigora.`, "text-green-600"); acted=true; hitResult=false;
+                    }
+                    else if(type==='escudo_fe') {
+                        animType = 'defend'; rpg.p.escudoFe = true; cLog(`🛡️ Anjos protegem suas costas (+5 CA permanentemente).`, "text-yellow-600"); acted=true; hitResult=false;
+                    }
+                    else if(type==='purificacao') {
+                        animType = 'heal'; 
+                        let heal = rollTotal(1,8,rpg.p.wis);
+                        rpg.p.hp = Math.min(rpg.p.maxHp, rpg.p.hp + heal);
+                        removeCondition(rpg.p, 'veneno');
+                        cLog(`✨ Purificação: Você foi curado (+${heal} HP) e o veneno foi expurgado!`, "text-green-600"); acted=true; hitResult=false;
+                    }
+                }
+
+                if(acted && type!=='furia' && type!=='aura_cura' && type!=='muralha' && type!=='barreira' && type!=='escudo_fe' && type!=='purificacao' && type!=='reacao_arcana') {
+                    if(fumb) hitResult = false; 
+                    let mods = bStat + (rpg.p.furiaActive ? 2 : 0);
+                    let rollLog = customRollLog || `(Dado: ${d20} + Mod: ${mods} = ${rollT} vs CA ${eAcFinal})`;
+                    
+                    if(isSave) {
+                        let cd = 10 + Math.floor(rpg.level/2) + rpg.p.int + eq.mag; 
+                        let saveD20 = Math.floor(Math.random()*20)+1; 
+                        let saveMods = Math.floor(rpg.level/2);
+                        let saveTotal = saveD20 + saveMods;
+                        if(saveTotal >= cd) { dmg = Math.floor(dmg/2); rollLog = `[Alvo Resistiu: Dado ${saveD20} + Mod ${saveMods} = ${saveTotal} vs CD ${cd}]`; } 
+                        else rollLog = `[Alvo Falhou: Dado ${saveD20} + Mod ${saveMods} = ${saveTotal} vs CD ${cd}]`;
+                    }
+                    
+                    cLog(narrateAttack('player', actName, rollLog, hitResult, crit, fumb, dmg, rpg.e.hp/rpg.e.maxHp), hitResult?"text-blue-900 font-bold":"text-gray-500");
+                    if(hitResult && dmg > 0) { rpg.e.hp -= dmg; cLog(`🗡️ Dano: <b>${dmg}</b>`, "text-red-700"); setTimeout(()=>animShake('ui-enemy'),300); }
+                    if (rpg.p.cls === 'Arqueiro' && rpg.p.arrowsFired >= 6) {
+                        rpg.p.arrowsFired = 0; if(Math.floor(Math.random()*20)+1+rpg.p.wis >= 13+rpg.level) { let r=Math.floor(Math.random()*6)+1; rpg.p.arrows+=r; rpg.p.halfAmmoAlert = false; cLog(`🏹 Sobrevivência: Recuperou ${r} flechas!`, "text-green-600 italic"); }
+                    }
+                }
+            }
+
+            if(acted) {
+                processTurnEnd(rpg.p, true);
+                if(rpg.p.hp <= 0) { renderCurrentState(); return; }
+                
+                if(rpg.e.hp > 0) {
+                    playCombatAnim(animType, 'player');
+                    document.getElementById('ui-actions').style.pointerEvents = 'none';
+                    setTimeout(doEnemyTurn, 1500); 
+                } else if(rpg.e.hp <= 0) {
+                    playCombatAnim(animType, 'player'); renderCurrentState(); 
+                }
+            } else {
+                startTurnTimer();
+            }
+        }
+
+        function checkDeathWard() {
+            if(rpg.p.hp <= 0 && rpg.p.deathWard) {
+                rpg.p.hp = Math.floor(rpg.p.maxHp / 2);
+                rpg.p.mp = Math.floor(rpg.p.maxMp / 2);
+                if(rpg.p.cls === 'Arqueiro') rpg.p.arrows += 10;
+                rpg.p.deathWard = false;
+                rpg.p.halfAmmoAlert = false;
+                cLog(`👼 O ANJO DA GUARDA INTERVÉM! Um brilho celestial ofusca a morte, restaurando metade do seu vigor!`, "text-yellow-600 bg-yellow-100 p-1 font-bold");
+                animShake('ui-player');
+                return true;
+            }
+            return false;
+        }
+
+        function doEnemyTurn() {
+            if(rpg.e.hp <= 0) return;
+            
+            if(hasCondition(rpg.e, 'atordoado')) {
+                cLog(`💫 Inimigo Atordoado perde o turno!`, "text-yellow-600 font-bold");
+                processTurnEnd(rpg.e, false);
+                
+                if(hasCondition(rpg.p, 'atordoado')) {
+                    cLog(`💫 Você está Atordoado e perde o turno!`, "text-yellow-600 font-bold");
+                    processTurnEnd(rpg.p, true);
+                    setTimeout(doEnemyTurn, 1500);
+                } else {
+                    document.getElementById('ui-actions').style.pointerEvents = 'auto'; startTurnTimer(); renderCurrentState();
+                }
+                return;
+            }
+
+            if (rpg.p.cls === 'Mago' && rpg.level >= 2 && rpg.p.skills.includes('reacao_arcana') && rpg.p.mp >= ALL_SKILLS['reacao_arcana'].cost) {
+                if (window.confirm('Usar Reação Arcana? Gastar 2 MP para ganhar +5 CA contra este ataque.')) {
+                    rpg.p.mp -= ALL_SKILLS['reacao_arcana'].cost;
+                    rpg.p.reacaoArcana = true;
+                    cLog(`✨ Reação Arcana ativada! +5 CA contra este ataque inimigo.`, 'text-blue-800 font-bold');
+                }
+            }
+
+            let d20 = Math.floor(Math.random()*20)+1;
+            let myAc = rpg.p.ac + (rpg.p.def?5:0) + (rpg.p.muralha?10:0) + (rpg.p.barreira?5:0) + (rpg.p.escudoFe?5:0) + (rpg.p.reacaoArcana?5:0) - (hasCondition(rpg.p, 'vulneravel')?2:0);
+            let mods = rpg.e.atk - (hasCondition(rpg.e, 'abalado')?2:0);
+            let rollT = d20 + mods;
+            let fumb = d20===1, crit = d20===20;
+            let hit = crit || (!fumb && rollT >= myAc);
+            
+            playCombatAnim((rpg.e.name.includes('Cultista') || rpg.e.name.includes('Dragão') || rpg.e.name.includes('Hidra')) ? 'magic' : (rpg.e.name.includes('Aranha') ? 'ranged' : 'melee'), 'enemy');
+            
+            cLog(narrateAttack('enemy', 'Ataque Inimigo', `(Dado: ${d20} + Mod: ${mods} = ${rollT} vs CA ${myAc})`, hit, crit, fumb, 0, rpg.p.hp/rpg.p.maxHp), hit?"text-red-900 font-bold":"text-gray-500");
+
+            if (hit) {
+                let dmg = rollTotal(rpg.e.dmgCount, rpg.e.dmgDice, rpg.e.dmgBonus); if(crit) dmg *= 2; rpg.p.hp -= dmg;
+                cLog(`🩸 Você sofre <b>${dmg}</b> de dano!`, "text-red-700"); setTimeout(()=>animShake('ui-player'),300);
+                
+                if(!checkDeathWard()) { 
+                    if(rpg.e.applyConditions.length > 0 && Math.random() < 0.3) {
+                        let c = rpg.e.applyConditions[0];
+                        let canApply = true;
+                        if(rpg.level >= 4 && rpg.e.usedConditions.includes(c)) canApply = false;
+                        
+                        if(canApply && !hasCondition(rpg.p, c)) { 
+                            let d = addCondition(rpg.p, c, rpg.level);
+                            rpg.e.usedConditions.push(c);
+                            cLog(`⚠️ Afligido por: ${c.toUpperCase()} (${d} rodadas)!`, "text-purple-700 font-bold"); 
+                        }
+                    }
+                }
+            }
+            
+            processTurnEnd(rpg.e, false);
+            if (rpg.p.barreira > 0) rpg.p.barreira--;
+            
+            if(rpg.p.hp <= 0) { renderCurrentState(); return; }
+
+            // If player is stunned, skip player turn.
+            if(hasCondition(rpg.p, 'atordoado')) {
+                cLog(`💫 Você está Atordoado e não consegue agir!`, "text-yellow-600 font-bold");
+                processTurnEnd(rpg.p, true);
+                rpg.p.reacaoArcana = false;
+                setTimeout(doEnemyTurn, 1500);
+                return;
+            }
+
+            rpg.p.reacaoArcana = false;
+            document.getElementById('ui-actions').style.pointerEvents = 'auto';
+            startTurnTimer(); renderCurrentState();
+        }
+
+        function lootAndReturn() {
+            stopTurnTimer();
+            let goldDrop = (rpg.level * 30) + Math.floor(Math.random()*25) + 15; 
+            if(rpg.level === 4) {
+                goldDrop += 600; // Bônus massivo para o nível 5
+                alert("🎁 Um baú dourado estava escondido nas cinzas inimigas! Um tesouro imenso foi descoberto!");
+            }
+
+            let itemDrop = ITEMS_DB.filter(i => i.tier === getDropTier(rpg.level));
+            let loot = itemDrop[Math.floor(Math.random() * itemDrop.length)];
+            rpg.gold += goldDrop; rpg.p.inventory.push(loot);
+            rpg.shopItem = null; 
+            
+            showModal("Vitória", `A fera desaba sem vida! <br><br><b>Loot:</b> ${goldDrop} Tibares de Ouro e [${loot.name}]!`);
+            
+            if(rpg.level === 6) { setTimeout(() => { alert("VITÓRIA ÉPICA! Você purificou a Masmorra Arcana!"); startCreation(); }, 3000); } 
+            else { rpg.level++; if(rpg.level%2===0) { rpg.p.rests++; } rpg.pointsToSpend++; rpg.state = 'levelup'; renderCurrentState(); }
+        }
+    </script>
+</body>
+</html>

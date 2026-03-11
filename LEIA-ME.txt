@@ -1,0 +1,17 @@
+PACOTE DO JOGO
+
+Conteúdo:
+- index.html
+- pasta assets/
+
+Como publicar no Cloudflare:
+1. Extraia este .zip
+2. Abra seu projeto no Cloudflare
+3. Clique em New deployment
+4. Envie o index.html E a pasta assets inteira
+5. Clique em Deploy
+
+Observação:
+- Este pacote usa o index.html do jogo completo.
+- As imagens estão na pasta assets/ com os nomes esperados pelo código.
+- upaferro.png usa um placeholder porque não foi enviada uma arte específica para esse inimigo.
